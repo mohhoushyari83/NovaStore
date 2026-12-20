@@ -1,6 +1,6 @@
 
 /* =========================
-   GENERAL SETTINGS
+   تنظیمات عمومی
 ========================= */
 
 * {
@@ -14,9 +14,10 @@ html {
 }
 
 body {
-    font-family: Arial, sans-serif;
+    font-family: 'Vazirmatn', sans-serif;
     background: #0b0d19;
     color: #ffffff;
+    direction: rtl;
 }
 
 a {
@@ -26,48 +27,49 @@ a {
 
 
 /* =========================
-   HEADER
+   هدر سایت
 ========================= */
 
-header {
+.header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 25px 8%;
+    padding: 22px 8%;
     background: #111426;
     border-bottom: 1px solid #252943;
 }
 
 .logo {
     font-size: 27px;
-    font-weight: bold;
-    letter-spacing: 1px;
+    font-weight: 800;
+    color: white;
 }
 
 .logo span,
 .footer-logo span {
     color: #a78bfa;
+    margin-right: 5px;
 }
 
-nav {
+.navigation {
     display: flex;
     gap: 30px;
 }
 
-nav a {
+.navigation a {
     color: #b7b9cc;
     font-size: 14px;
     transition: 0.3s;
 }
 
-nav a:hover {
+.navigation a:hover {
     color: #a78bfa;
 }
 
 .cart-button {
     background: #252943;
     padding: 12px 20px;
-    border-radius: 8px;
+    border-radius: 9px;
     font-size: 14px;
     transition: 0.3s;
 }
@@ -78,12 +80,12 @@ nav a:hover {
 
 
 /* =========================
-   HERO SECTION
+   بخش اصلی سایت
 ========================= */
 
 .hero {
     min-height: 570px;
-    padding: 90px 8%;
+    padding: 80px 8%;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -91,7 +93,7 @@ nav a:hover {
 
     background:
         radial-gradient(
-            circle at 80% 50%,
+            circle at 20% 50%,
             #30205d 0%,
             transparent 40%
         ),
@@ -99,22 +101,23 @@ nav a:hover {
 }
 
 .hero-content {
-    max-width: 600px;
+    max-width: 650px;
     z-index: 1;
 }
 
 .hero-label,
 .section-label {
     color: #a78bfa;
-    font-size: 12px;
-    font-weight: bold;
-    letter-spacing: 3px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
 }
 
 .hero h1 {
-    font-size: 64px;
-    line-height: 1.15;
-    margin: 25px 0;
+    font-size: 53px;
+    line-height: 1.5;
+    margin: 22px 0;
+    font-weight: 800;
 }
 
 .hero h1 span {
@@ -124,18 +127,20 @@ nav a:hover {
 
 .hero p {
     color: #a5a8bd;
-    font-size: 17px;
-    line-height: 1.8;
-    max-width: 480px;
-    margin-bottom: 35px;
+    font-size: 16px;
+    line-height: 2.2;
+    max-width: 500px;
+    margin-bottom: 30px;
 }
 
 .shop-button {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
     background: linear-gradient(135deg, #8b5cf6, #6366f1);
-    padding: 16px 28px;
-    border-radius: 9px;
-    font-weight: bold;
+    padding: 15px 28px;
+    border-radius: 10px;
+    font-weight: 600;
     transition: 0.3s;
 }
 
@@ -145,38 +150,85 @@ nav a:hover {
 }
 
 
-/* HERO DECORATION */
+/* =========================
+   ویژگی های فروشگاه
+========================= */
+
+.hero-features {
+    display: flex;
+    gap: 35px;
+    margin-top: 45px;
+    flex-wrap: wrap;
+}
+
+.hero-features div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.hero-features strong {
+    color: #ffffff;
+    font-size: 14px;
+}
+
+.hero-features span {
+    color: #9296ae;
+    font-size: 12px;
+}
+
+
+/* =========================
+   تزئینات بنر
+========================= */
 
 .hero-decoration {
     width: 350px;
     height: 350px;
     position: relative;
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
 }
 
-.circle {
+.hero-circle {
     position: absolute;
-    width: 280px;
-    height: 280px;
+    width: 290px;
+    height: 290px;
     border: 2px solid #a78bfa55;
     border-radius: 50%;
-    box-shadow: 0 0 80px #8b5cf633;
+    box-shadow: 0 0 90px #8b5cf633;
 }
 
-.hero-text {
-    position: absolute;
-    font-size: 65px;
-    font-weight: bold;
-    letter-spacing: 8px;
+.hero-card {
+    position: relative;
+    text-align: center;
+    background: #191c35cc;
+    border: 1px solid #8b5cf655;
+    padding: 45px 35px;
+    border-radius: 25px;
+    box-shadow: 0 15px 50px #00000055;
+    backdrop-filter: blur(10px);
+}
+
+.hero-card span {
+    font-size: 55px;
+}
+
+.hero-card h2 {
     color: #a78bfa;
-    text-shadow: 0 0 35px #8b5cf6;
+    font-size: 25px;
+    margin: 15px 0;
+}
+
+.hero-card p {
+    color: #b7b9cc;
+    font-size: 13px;
 }
 
 
 /* =========================
-   PRODUCTS SECTION
+   بخش محصولات
 ========================= */
 
 .products-section {
@@ -191,8 +243,8 @@ nav a:hover {
 }
 
 .section-heading h2 {
-    font-size: 35px;
-    margin: 15px 0 10px;
+    font-size: 34px;
+    margin: 12px 0;
 }
 
 .section-heading p {
@@ -211,7 +263,9 @@ nav a:hover {
 }
 
 
-/* PRODUCT GRID */
+/* =========================
+   شبکه محصولات
+========================= */
 
 .products-grid {
     display: grid;
@@ -220,12 +274,14 @@ nav a:hover {
 }
 
 
-/* PRODUCT CARD */
+/* =========================
+   کارت محصول
+========================= */
 
 .product-card {
     background: #15192b;
     border: 1px solid #292e48;
-    border-radius: 14px;
+    border-radius: 15px;
     overflow: hidden;
     transition: 0.3s;
 }
@@ -237,7 +293,9 @@ nav a:hover {
 }
 
 
-/* PRODUCT IMAGE */
+/* =========================
+   تصویر محصول
+========================= */
 
 .product-image {
     height: 230px;
@@ -260,7 +318,7 @@ nav a:hover {
 .discount-badge {
     position: absolute;
     top: 15px;
-    left: 15px;
+    right: 15px;
     background: #8b5cf6;
     color: white;
     padding: 7px 12px;
@@ -271,34 +329,36 @@ nav a:hover {
 }
 
 
-/* PRODUCT INFO */
+/* =========================
+   اطلاعات محصول
+========================= */
 
 .product-info {
     padding: 20px;
 }
 
 .product-info h3 {
-    font-size: 17px;
+    font-size: 16px;
     margin-bottom: 18px;
 }
 
 .product-prices {
     display: flex;
-    align-items: center;
-    gap: 12px;
+    flex-direction: column;
+    gap: 8px;
     margin-bottom: 20px;
 }
 
 .old-price {
     color: #777d98;
     text-decoration: line-through;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .new-price {
     color: #a78bfa;
-    font-size: 20px;
-    font-weight: bold;
+    font-size: 19px;
+    font-weight: 800;
 }
 
 .product-button {
@@ -306,7 +366,7 @@ nav a:hover {
     text-align: center;
     background: #252943;
     padding: 12px;
-    border-radius: 7px;
+    border-radius: 8px;
     font-size: 13px;
     transition: 0.3s;
 }
@@ -317,7 +377,7 @@ nav a:hover {
 
 
 /* =========================
-   ABOUT SECTION
+   درباره فروشگاه
 ========================= */
 
 .about-section {
@@ -329,20 +389,20 @@ nav a:hover {
 }
 
 .about-section h2 {
-    font-size: 36px;
+    font-size: 32px;
     margin: 20px 0;
 }
 
 .about-section p {
     color: #a5a8bd;
-    max-width: 550px;
+    max-width: 600px;
     margin: auto;
-    line-height: 1.8;
+    line-height: 2.2;
 }
 
 
 /* =========================
-   FOOTER
+   فوتر
 ========================= */
 
 footer {
@@ -370,7 +430,7 @@ footer p {
 
 
 /* =========================
-   RESPONSIVE DESIGN
+   نمایش در تبلت
 ========================= */
 
 @media (max-width: 1000px) {
@@ -380,51 +440,60 @@ footer p {
     }
 
     .hero h1 {
-        font-size: 50px;
+        font-size: 43px;
     }
 
     .hero-decoration {
-        width: 250px;
-        height: 250px;
+        width: 260px;
+        height: 260px;
     }
 
-    .circle {
-        width: 210px;
-        height: 210px;
-    }
-
-    .hero-text {
-        font-size: 45px;
+    .hero-circle {
+        width: 220px;
+        height: 220px;
     }
 }
 
 
+/* =========================
+   نمایش در موبایل
+========================= */
+
 @media (max-width: 650px) {
 
-    header {
+    .header {
         flex-wrap: wrap;
         gap: 20px;
         padding: 20px 5%;
     }
 
-    nav {
+    .navigation {
         order: 3;
         width: 100%;
         justify-content: center;
-        gap: 18px;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .navigation a {
+        font-size: 12px;
     }
 
     .hero {
-        padding: 75px 6%;
-        min-height: 500px;
+        padding: 65px 6%;
+        min-height: 550px;
     }
 
     .hero h1 {
-        font-size: 42px;
+        font-size: 35px;
     }
 
     .hero-decoration {
         display: none;
+    }
+
+    .hero-features {
+        gap: 20px;
     }
 
     .products-section {
@@ -437,18 +506,19 @@ footer p {
 
     .section-heading {
         align-items: flex-start;
-        gap: 20px;
+        gap: 15px;
     }
 
     .section-heading h2 {
-        font-size: 27px;
+        font-size: 26px;
     }
 
     .view-all {
         margin-top: 30px;
+        font-size: 12px;
     }
 
     .about-section h2 {
-        font-size: 28px;
+        font-size: 25px;
     }
 }

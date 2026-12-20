@@ -2,13 +2,20 @@
 {% load static %}
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>NOVA STORE | Online Shopping</title>
+    <title>نوا استور | فروشگاه اینترنتی</title>
+
+    <meta name="description" content="نوا استور، تجربه‌ای متفاوت از خرید اینترنتی">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{% static 'store/style.css' %}">
 </head>
@@ -16,66 +23,109 @@
 <body>
 
     <!-- Header -->
-    <header>
-        <a href="/" class="logo">NOVA<span>STORE.</span></a>
 
-        <nav>
-            <a href="/">Home</a>
-            <a href="#products">Products</a>
-            <a href="#about">About</a>
-            <a href="#contact">Contact</a>
+    <header class="header">
+
+        <a href="/" class="logo">
+            نوا<span>استور</span>
+        </a>
+
+        <nav class="navigation">
+            <a href="/">صفحه اصلی</a>
+            <a href="#products">محصولات</a>
+            <a href="#about">درباره ما</a>
+            <a href="#contact">تماس با ما</a>
         </nav>
 
         <a href="#" class="cart-button">
-            🛒 Cart
+            🛒 سبد خرید
         </a>
+
     </header>
 
 
     <!-- Hero Section -->
+
     <main class="hero">
 
         <div class="hero-content">
 
-            <span class="hero-label">WELCOME TO NOVA STORE</span>
+            <span class="hero-label">
+                به دنیای نوا استور خوش آمدید
+            </span>
 
             <h1>
-                Discover Your
-                <span>Perfect Style.</span>
+                تجربه‌ای متفاوت از
+                <span>خرید اینترنتی</span>
             </h1>
 
             <p>
-                Explore our exclusive collection of modern products.
-                Quality, style and great prices all in one place.
+                جدیدترین و جذاب‌ترین محصولات را با بهترین قیمت
+                و کیفیت از نوا استور تهیه کنید.
             </p>
 
             <a href="#products" class="shop-button">
-                Explore Products →
+                مشاهده محصولات
+                <span>←</span>
             </a>
+
+            <div class="hero-features">
+
+                <div>
+                    <strong>کیفیت بالا</strong>
+                    <span>محصولات منتخب</span>
+                </div>
+
+                <div>
+                    <strong>قیمت مناسب</strong>
+                    <span>خرید هوشمندانه</span>
+                </div>
+
+                <div>
+                    <strong>خرید آسان</strong>
+                    <span>تجربه‌ای لذت‌بخش</span>
+                </div>
+
+            </div>
 
         </div>
 
+
         <div class="hero-decoration">
-            <div class="circle"></div>
-            <div class="hero-text">NOVA</div>
+
+            <div class="hero-circle"></div>
+
+            <div class="hero-card">
+                <span>✨</span>
+                <h2>نوا استور</h2>
+                <p>انتخابی فراتر از انتظار</p>
+            </div>
+
         </div>
 
     </main>
 
 
     <!-- Products Section -->
+
     <section class="products-section" id="products">
 
         <div class="section-heading">
 
             <div>
-                <span class="section-label">OUR COLLECTION</span>
-                <h2>Featured Products</h2>
-                <p>Discover our handpicked products.</p>
+                <span class="section-label">
+                    مجموعه محصولات ما
+                </span>
+
+                <h2>محصولات ویژه</h2>
+
+                <p>
+                    محصولات منتخب ما را مشاهده کنید.
+                </p>
             </div>
 
             <a href="#products" class="view-all">
-                View All →
+                مشاهده همه محصولات ←
             </a>
 
         </div>
@@ -90,7 +140,7 @@
                     <div class="product-image">
 
                         <span class="discount-badge">
-                            -{{ product.discount }}%
+                            {{ product.discount }}٪ تخفیف
                         </span>
 
                         <img
@@ -100,6 +150,7 @@
 
                     </div>
 
+
                     <div class="product-info">
 
                         <h3>{{ product.name }}</h3>
@@ -107,17 +158,17 @@
                         <div class="product-prices">
 
                             <span class="old-price">
-                                ${{ product.price }}
+                                {{ product.price|floatformat:0 }} تومان
                             </span>
 
                             <span class="new-price">
-                                ${{ product.discount_price }}
+                                {{ product.discount_price|floatformat:0 }} تومان
                             </span>
 
                         </div>
 
                         <a href="#" class="product-button">
-                            View Product →
+                            مشاهده محصول
                         </a>
 
                     </div>
@@ -126,7 +177,7 @@
 
             {% empty %}
 
-                <p>No products available.</p>
+                <p>در حال حاضر محصولی موجود نیست.</p>
 
             {% endfor %}
 
@@ -136,29 +187,37 @@
 
 
     <!-- About Section -->
+
     <section class="about-section" id="about">
 
-        <span class="section-label">WHY NOVA STORE?</span>
+        <span class="section-label">
+            چرا نوا استور؟
+        </span>
 
-        <h2>Shopping Made Simple.</h2>
+        <h2>خریدی ساده، مطمئن و لذت‌بخش</h2>
 
         <p>
-            We bring together quality products, modern style
-            and an enjoyable shopping experience.
+            ما تلاش می‌کنیم محصولات باکیفیت را با تجربه خریدی
+            آسان و جذاب در اختیار شما قرار دهیم.
         </p>
 
     </section>
 
 
     <!-- Footer -->
+
     <footer id="contact">
 
-        <h2 class="footer-logo">NOVA<span>STORE.</span></h2>
+        <h2 class="footer-logo">
+            نوا<span>استور</span>
+        </h2>
 
-        <p>Discover more. Shop better.</p>
+        <p>
+            انتخابی هوشمندانه برای خریدی بهتر
+        </p>
 
         <p class="copyright">
-            © 2026 NOVA STORE. All rights reserved.
+            © ۲۰۲۶ نوا استور - تمامی حقوق محفوظ است.
         </p>
 
     </footer>
