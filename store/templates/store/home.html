@@ -1,0 +1,167 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NOVA STORE | Online Shopping</title>
+
+    <link rel="stylesheet" href="{% static 'store/style.css' %}">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <a href="/" class="logo">NOVA<span>STORE.</span></a>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="#products">Products</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </nav>
+
+        <a href="#" class="cart-button">
+            🛒 Cart
+        </a>
+    </header>
+
+
+    <!-- Hero Section -->
+    <main class="hero">
+
+        <div class="hero-content">
+
+            <span class="hero-label">WELCOME TO NOVA STORE</span>
+
+            <h1>
+                Discover Your
+                <span>Perfect Style.</span>
+            </h1>
+
+            <p>
+                Explore our exclusive collection of modern products.
+                Quality, style and great prices all in one place.
+            </p>
+
+            <a href="#products" class="shop-button">
+                Explore Products →
+            </a>
+
+        </div>
+
+        <div class="hero-decoration">
+            <div class="circle"></div>
+            <div class="hero-text">NOVA</div>
+        </div>
+
+    </main>
+
+
+    <!-- Products Section -->
+    <section class="products-section" id="products">
+
+        <div class="section-heading">
+
+            <div>
+                <span class="section-label">OUR COLLECTION</span>
+                <h2>Featured Products</h2>
+                <p>Discover our handpicked products.</p>
+            </div>
+
+            <a href="#products" class="view-all">
+                View All →
+            </a>
+
+        </div>
+
+
+        <div class="products-grid">
+
+            {% for product in products %}
+
+                <div class="product-card">
+
+                    <div class="product-image">
+
+                        <span class="discount-badge">
+                            -{{ product.discount }}%
+                        </span>
+
+                        <img
+                            src="{{ product.image }}"
+                            alt="{{ product.name }}"
+                        >
+
+                    </div>
+
+                    <div class="product-info">
+
+                        <h3>{{ product.name }}</h3>
+
+                        <div class="product-prices">
+
+                            <span class="old-price">
+                                ${{ product.price }}
+                            </span>
+
+                            <span class="new-price">
+                                ${{ product.discount_price }}
+                            </span>
+
+                        </div>
+
+                        <a href="#" class="product-button">
+                            View Product →
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <p>No products available.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- About Section -->
+    <section class="about-section" id="about">
+
+        <span class="section-label">WHY NOVA STORE?</span>
+
+        <h2>Shopping Made Simple.</h2>
+
+        <p>
+            We bring together quality products, modern style
+            and an enjoyable shopping experience.
+        </p>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer id="contact">
+
+        <h2 class="footer-logo">NOVA<span>STORE.</span></h2>
+
+        <p>Discover more. Shop better.</p>
+
+        <p class="copyright">
+            © 2026 NOVA STORE. All rights reserved.
+        </p>
+
+    </footer>
+
+</body>
+</html>
