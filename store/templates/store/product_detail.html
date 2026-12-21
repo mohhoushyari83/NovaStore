@@ -102,12 +102,7 @@
             margin-bottom: 8px;
         }
 
-        .current-price {
-            color: #a78bfa;
-            font-size: 27px;
-            font-weight: 800;
-        }
-
+        .current-price,
         .normal-price {
             color: #a78bfa;
             font-size: 27px;
@@ -120,7 +115,9 @@
         }
 
         .detail-button {
-            display: inline-block;
+            display: block;
+            width: 100%;
+            border: none;
             background: #7c3aed;
             color: white;
             padding: 15px 25px;
@@ -128,12 +125,24 @@
             text-decoration: none;
             text-align: center;
             font-weight: 700;
+            font-size: 16px;
+            font-family: inherit;
+            cursor: pointer;
             transition: .3s;
         }
 
         .detail-button:hover {
             background: #6d28d9;
             transform: translateY(-2px);
+        }
+
+        .cart-link {
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+            background: #292941;
+            padding: 10px 18px;
+            border-radius: 10px;
         }
 
         .detail-footer {
@@ -186,14 +195,13 @@
         </nav>
 
         <div class="header-actions">
-            <a href="{% url 'home' %}" class="cart-button">
-                بازگشت به فروشگاه
+            <a href="{% url 'cart_detail' %}" class="cart-link">
+                🛒 سبد خرید
             </a>
         </div>
 
     </div>
 </header>
-
 
 <main class="detail-page">
 
@@ -219,7 +227,6 @@
 
         </div>
 
-
         <div class="detail-info">
 
             <span class="detail-label">
@@ -231,7 +238,6 @@
             <div class="detail-description">
                 {{ product.description }}
             </div>
-
 
             <div class="price-area">
 
@@ -255,21 +261,24 @@
 
             </div>
 
-
             <div class="availability">
                 ✓ محصول فعال در فروشگاه
             </div>
 
-            <a href="{% url 'home' %}" class="detail-button">
-                بازگشت به محصولات
-            </a>
+            <form action="{% url 'cart_add' product.id %}" method="post">
+                {% csrf_token %}
+
+                <button type="submit" class="detail-button">
+                    🛒 افزودن به سبد خرید
+                </button>
+
+            </form>
 
         </div>
 
     </div>
 
 </main>
-
 
 <footer class="detail-footer">
     تمامی حقوق برای نوا استور محفوظ است.

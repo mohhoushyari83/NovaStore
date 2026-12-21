@@ -1,0 +1,213 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورود | نوا استور</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            font-family: 'Vazirmatn', sans-serif;
+            color: white;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(124,58,237,.22), transparent 35%),
+                radial-gradient(circle at 85% 80%, rgba(139,92,246,.15), transparent 35%),
+                #11111f;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 460px;
+            padding: 38px;
+            border: 1px solid rgba(255,255,255,.09);
+            border-radius: 25px;
+            background: rgba(255,255,255,.045);
+            box-shadow: 0 25px 70px rgba(0,0,0,.35);
+            backdrop-filter: blur(15px);
+        }
+
+        .logo {
+            text-align: center;
+            color: #a78bfa;
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 25px;
+            margin: 10px 0;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #ddd;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 12px;
+            outline: none;
+            background: rgba(0,0,0,.2);
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            transition: .3s;
+        }
+
+        input:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139,92,246,.13);
+        }
+
+        .errorlist {
+            padding-right: 20px;
+            color: #f87171;
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg,#8b5cf6,#6d28d9);
+            color: white;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(124,58,237,.3);
+        }
+
+        .bottom-link {
+            text-align: center;
+            margin-top: 25px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .bottom-link a {
+            color: #a78bfa;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #999;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        @media(max-width: 500px) {
+            .auth-card {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="auth-card">
+
+    <div class="logo">NOVA STORE</div>
+
+    <h1>ورود به حساب کاربری</h1>
+
+    <p class="subtitle">
+        خوش برگشتی! منتظرت بودیم 💜
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            {{ form.non_field_errors }}
+        {% endif %}
+
+        {% for field in form %}
+
+            <div class="form-group">
+
+                <label for="{{ field.id_for_label }}">
+                    {% if field.name == 'username' %}
+                        نام کاربری
+                    {% else %}
+                        رمز عبور
+                    {% endif %}
+                </label>
+
+                {{ field }}
+
+                {{ field.errors }}
+
+            </div>
+
+        {% endfor %}
+
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <button type="submit" class="submit-button">
+            ورود به حساب
+        </button>
+
+    </form>
+
+    <div class="bottom-link">
+        هنوز حساب نداری؟
+        <a href="{% url 'signup' %}">ثبت‌نام کن</a>
+    </div>
+
+    <a href="{% url 'home' %}" class="back-link">
+        ← بازگشت به فروشگاه
+    </a>
+
+</div>
+
+</body>
+</html>
