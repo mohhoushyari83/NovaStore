@@ -1,58 +1,195 @@
 
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>نوا استور | فروشگاه اینترنتی</title>
-
-    <meta name="description" content="نوا استور، تجربه‌ای متفاوت از خرید اینترنتی">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{% static 'store/style.css' %}">
+
+    <style>
+        .product-card {
+            overflow: hidden;
+        }
+
+        .product-image {
+            display: block;
+            height: 240px;
+            overflow: hidden;
+            background: #222238;
+            border-radius: 15px;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .4s ease;
+        }
+
+        .product-card:hover .product-image img {
+            transform: scale(1.07);
+        }
+
+        .product-info h3 a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .product-price {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin: 15px 0;
+        }
+
+        .old-price {
+            color: #999;
+            text-decoration: line-through;
+            font-size: 14px;
+        }
+
+        .current-price {
+            color: #a78bfa;
+            font-weight: 800;
+            font-size: 19px;
+        }
+
+        .product-button {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 12px;
+            background: #7c3aed;
+            color: white;
+            transition: .3s;
+        }
+
+        .product-button:hover {
+            background: #6d28d9;
+            transform: translateY(-2px);
+        }
+
+        .discount-badge {
+            display: inline-block;
+            margin-bottom: 10px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: #dc2626;
+            color: white;
+            font-size: 12px;
+        }
+
+        .empty-products {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px;
+            color: #aaa;
+        }
+
+        .no-image {
+            display: flex;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            color: #aaa;
+        }
+
+        .header .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .logo a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .navbar {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .navbar a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .hero-label {
+            color: #a78bfa;
+        }
+
+        .hero-content h1 span {
+            color: #a78bfa;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .footer-content a {
+            display: block;
+            color: inherit;
+            text-decoration: none;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .product-image {
+                height: 190px;
+            }
+
+            .navbar {
+                gap: 12px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <!-- Header -->
+<header class="header">
+    <div class="container">
 
-    <header class="header">
+        <div class="logo">
+            <a href="{% url 'home' %}">NOVA STORE</a>
+        </div>
 
-        <a href="/" class="logo">
-            نوا<span>استور</span>
-        </a>
-
-        <nav class="navigation">
-            <a href="/">صفحه اصلی</a>
+        <nav class="navbar">
+            <a href="{% url 'home' %}">صفحه اصلی</a>
             <a href="#products">محصولات</a>
             <a href="#about">درباره ما</a>
             <a href="#contact">تماس با ما</a>
         </nav>
 
-        <a href="#" class="cart-button">
-            🛒 سبد خرید
-        </a>
+        <div class="header-actions">
+            <a href="#products" class="cart-button">مشاهده محصولات</a>
+        </div>
 
-    </header>
+    </div>
+</header>
 
 
-    <!-- Hero Section -->
-
-    <main class="hero">
+<section class="hero">
+    <div class="container">
 
         <div class="hero-content">
 
-            <span class="hero-label">
-                به دنیای نوا استور خوش آمدید
-            </span>
+            <span class="hero-label">به دنیای نوا خوش آمدید</span>
 
             <h1>
                 تجربه‌ای متفاوت از
@@ -60,17 +197,15 @@
             </h1>
 
             <p>
-                جدیدترین و جذاب‌ترین محصولات را با بهترین قیمت
-                و کیفیت از نوا استور تهیه کنید.
+                بهترین محصولات را با کیفیت عالی و قیمت مناسب
+                از نوا استور تهیه کنید.
             </p>
 
-            <a href="#products" class="shop-button">
+            <a href="#products" class="hero-button">
                 مشاهده محصولات
-                <span>←</span>
             </a>
 
             <div class="hero-features">
-
                 <div>
                     <strong>کیفیت بالا</strong>
                     <span>محصولات منتخب</span>
@@ -78,58 +213,34 @@
 
                 <div>
                     <strong>قیمت مناسب</strong>
-                    <span>خرید هوشمندانه</span>
+                    <span>خرید اقتصادی</span>
                 </div>
 
                 <div>
                     <strong>خرید آسان</strong>
-                    <span>تجربه‌ای لذت‌بخش</span>
+                    <span>تجربه‌ای سریع</span>
                 </div>
-
             </div>
 
         </div>
-
 
         <div class="hero-decoration">
-
             <div class="hero-circle"></div>
-
-            <div class="hero-card">
-                <span>✨</span>
-                <h2>نوا استور</h2>
-                <p>انتخابی فراتر از انتظار</p>
-            </div>
-
         </div>
 
-    </main>
+    </div>
+</section>
 
 
-    <!-- Products Section -->
+<section class="products-section" id="products">
 
-    <section class="products-section" id="products">
+    <div class="container">
 
-        <div class="section-heading">
-
-            <div>
-                <span class="section-label">
-                    مجموعه محصولات ما
-                </span>
-
-                <h2>محصولات ویژه</h2>
-
-                <p>
-                    محصولات منتخب ما را مشاهده کنید.
-                </p>
-            </div>
-
-            <a href="#products" class="view-all">
-                مشاهده همه محصولات ←
-            </a>
-
+        <div class="section-title">
+            <span>منتخب نوا استور</span>
+            <h2>جدیدترین محصولات</h2>
+            <p>محصول مورد علاقه‌ات را انتخاب کن.</p>
         </div>
-
 
         <div class="products-grid">
 
@@ -137,35 +248,52 @@
 
                 <div class="product-card">
 
-                    <div class="product-image">
+                    {% if product.discount_price and product.discount_price < product.price %}
+                        <span class="discount-badge">تخفیف ویژه</span>
+                    {% endif %}
 
-                        <span class="discount-badge">
-                            {{ product.discount }}٪ تخفیف
-                        </span>
+                    <a href="{% url 'product_detail' product.id %}" class="product-image">
 
-                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="no-image">تصویر موجود نیست</div>
+                        {% endif %}
 
-                    </div>
-
+                    </a>
 
                     <div class="product-info">
 
-                        <h3>{{ product.name }}</h3>
+                        <h3>
+                            <a href="{% url 'product_detail' product.id %}">
+                                {{ product.name }}
+                            </a>
+                        </h3>
 
-                        <div class="product-prices">
+                        <div class="product-price">
 
-                            <span class="old-price">
-                                {{ product.price|floatformat:0 }} تومان
-                            </span>
+                            {% if product.discount_price and product.discount_price < product.price %}
 
-                            <span class="new-price">
-                                {{ product.discount_price|floatformat:0 }} تومان
-                            </span>
+                                <span class="old-price">
+                                    {{ product.price|floatformat:0 }} تومان
+                                </span>
+
+                                <span class="current-price">
+                                    {{ product.discount_price|floatformat:0 }} تومان
+                                </span>
+
+                            {% else %}
+
+                                <span class="current-price">
+                                    {{ product.price|floatformat:0 }} تومان
+                                </span>
+
+                            {% endif %}
 
                         </div>
 
-                        <a href="#" class="product-button">
-                            مشاهده محصول
+                        <a href="{% url 'product_detail' product.id %}" class="product-button">
+                            مشاهده جزئیات محصول
                         </a>
 
                     </div>
@@ -174,50 +302,65 @@
 
             {% empty %}
 
-                <p>در حال حاضر محصولی موجود نیست.</p>
+                <div class="empty-products">
+                    <h3>هنوز محصولی ثبت نشده است.</h3>
+                    <p>به‌زودی محصولات جدید اضافه می‌شوند.</p>
+                </div>
 
             {% endfor %}
 
         </div>
 
-    </section>
+    </div>
+</section>
 
 
-    <!-- About Section -->
+<section class="about-section" id="about">
+    <div class="container">
 
-    <section class="about-section" id="about">
+        <div class="about-content">
+            <span>درباره نوا استور</span>
 
-        <span class="section-label">
-            چرا نوا استور؟
-        </span>
+            <h2>خریدی هوشمندانه، تجربه‌ای متفاوت</h2>
 
-        <h2>خریدی ساده، مطمئن و لذت‌بخش</h2>
+            <p>
+                نوا استور با هدف فراهم‌کردن تجربه‌ای آسان و لذت‌بخش
+                از خرید اینترنتی فعالیت می‌کند.
+                ما تلاش می‌کنیم محصولات باکیفیت را در اختیار شما قرار دهیم.
+            </p>
 
-        <p>
-            ما تلاش می‌کنیم محصولات باکیفیت را با تجربه خریدی
-            آسان و جذاب در اختیار شما قرار دهیم.
-        </p>
+            <a href="#products" class="hero-button">دیدن محصولات</a>
+        </div>
 
-    </section>
+    </div>
+</section>
 
 
-    <!-- Footer -->
+<footer class="footer" id="contact">
+    <div class="container">
 
-    <footer id="contact">
+        <div class="footer-content">
 
-        <h2 class="footer-logo">
-            نوا<span>استور</span>
-        </h2>
+            <div>
+                <h2>NOVA STORE</h2>
+                <p>تجربه‌ای متفاوت از خرید اینترنتی</p>
+            </div>
 
-        <p>
-            انتخابی هوشمندانه برای خریدی بهتر
-        </p>
+            <div>
+                <h3>دسترسی سریع</h3>
+                <a href="{% url 'home' %}">صفحه اصلی</a>
+                <a href="#products">محصولات</a>
+                <a href="#about">درباره ما</a>
+            </div>
 
-        <p class="copyright">
-            © ۲۰۲۶ نوا استور - تمامی حقوق محفوظ است.
-        </p>
+        </div>
 
-    </footer>
+        <div class="footer-bottom">
+            تمامی حقوق برای نوا استور محفوظ است.
+        </div>
+
+    </div>
+</footer>
 
 </body>
 </html>
