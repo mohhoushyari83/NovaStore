@@ -1,7 +1,8 @@
+
 from django.urls import path
 from django.contrib.auth import views as auth_views
 
-from . import views, cart_views, account_views, profile_views
+from . import views, cart_views, account_views, profile_views, favorite_views
 
 
 urlpatterns = [
@@ -28,7 +29,25 @@ urlpatterns = [
 
     path('profile/', profile_views.profile, name='profile'),
 
+    path('favorites/', favorite_views.favorite_list, name='favorite_list'),
+
+    path(
+        'favorites/toggle/<int:product_id>/',
+        favorite_views.favorite_toggle,
+        name='favorite_toggle'
+    ),
+
     path('cart/', cart_views.cart_detail, name='cart_detail'),
-    path('cart/add/<int:product_id>/', cart_views.cart_add, name='cart_add'),
-    path('cart/remove/<int:product_id>/', cart_views.cart_remove, name='cart_remove'),
+
+    path(
+        'cart/add/<int:product_id>/',
+        cart_views.cart_add,
+        name='cart_add'
+    ),
+
+    path(
+        'cart/remove/<int:product_id>/',
+        cart_views.cart_remove,
+        name='cart_remove'
+    ),
 ]

@@ -1,0 +1,79 @@
+
+{% load static %}
+
+<header class="site-header">
+    <div class="site-header-inner">
+
+        <a href="{% url 'home' %}" class="site-logo">
+            NOVA<span>STORE</span>
+        </a>
+
+        <nav class="site-nav">
+            <a href="{% url 'home' %}">صفحه اصلی</a>
+            <a href="{% url 'home' %}#products">محصولات</a>
+            <a href="{% url 'home' %}#about">درباره ما</a>
+            <a href="{% url 'home' %}#contact">تماس با ما</a>
+        </nav>
+
+        <div class="site-actions">
+
+            <a href="{% url 'cart_detail' %}" class="site-action">
+                🛒 سبد خرید
+            </a>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'favorite_list' %}" class="site-action">
+                    ❤️ علاقه‌مندی‌ها
+                </a>
+
+                <div class="site-user-menu">
+
+                    <button type="button"
+                            class="site-user-button"
+                            id="userMenuButton">
+                        👤 {{ user.username }} ▾
+                    </button>
+
+                    <div class="site-user-dropdown" id="userDropdown">
+
+                        <a href="{% url 'profile' %}">
+                            👤 حساب کاربری
+                        </a>
+
+                        <a href="{% url 'favorite_list' %}">
+                            ❤️ علاقه‌مندی‌ها
+                        </a>
+
+                        <a href="{% url 'cart_detail' %}">
+                            🛒 سبد خرید
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'logout' %}"
+                              class="site-logout-form">
+                            {% csrf_token %}
+                            <button type="submit">
+                                خروج از حساب
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+
+            {% else %}
+
+                <a href="{% url 'login' %}" class="site-action">
+                    ورود
+                </a>
+
+                <a href="{% url 'signup' %}" class="site-action">
+                    ثبت‌نام
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+</header>

@@ -1,6 +1,6 @@
 
 from django.shortcuts import render, get_object_or_404
-from .models import Product, Category
+from .models import Product, Category, Favorite
 
 
 def home(request):
@@ -17,10 +17,20 @@ def home(request):
         )
         products = products.filter(category=selected_category)
 
+    favorite_ids = []
+
+    if request.user.is_authenticated:
+        favorite_ids = list(
+            Favorite.objects.filter(
+                user=request.user
+            ).values_list('product_id', flat=True)
+        )
+
     context = {
         'products': products,
         'categories': categories,
         'selected_category': selected_category,
+        'favorite_ids': favorite_ids,
     }
 
     return render(request, 'store/home.html', context)

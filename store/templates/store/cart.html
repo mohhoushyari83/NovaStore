@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>سبد خرید | نوا استور</title>
     <link rel="stylesheet" href="{% static 'store/style.css' %}">
+
     <style>
         .cart-page {
             max-width: 1100px;
@@ -49,6 +50,24 @@
 
         .cart-item-info p {
             color: #bbb;
+            margin: 9px 0;
+        }
+
+        .cart-color {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #ddd;
+            margin: 12px 0;
+        }
+
+        .color-circle {
+            width: 19px;
+            height: 19px;
+            display: inline-block;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,.6);
+            box-shadow: 0 0 8px rgba(0,0,0,.3);
         }
 
         .cart-total {
@@ -61,6 +80,7 @@
 
         .cart-total h2 {
             color: #c4a5ff;
+            margin-bottom: 22px;
         }
 
         .cart-button {
@@ -86,6 +106,15 @@
             color: #ccc;
         }
 
+        .cart-message {
+            padding: 13px 18px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            background: rgba(139, 92, 246, .15);
+            color: #d8c5ff;
+            border: 1px solid rgba(139, 92, 246, .3);
+        }
+
         @media (max-width: 600px) {
             .cart-item {
                 flex-wrap: wrap;
@@ -95,82 +124,135 @@
                 width: 85px;
                 height: 85px;
             }
+
+            .cart-item form {
+                width: 100%;
+            }
+
+            .remove-button {
+                width: 100%;
+            }
+
+            .cart-title {
+                font-size: 24px;
+            }
         }
     </style>
 </head>
+
 <body>
 
-    <main class="cart-page">
+<main class="cart-page">
 
-        <h1 class="cart-title">🛒 سبد خرید شما</h1>
+    <h1 class="cart-title">🛒 سبد خرید شما</h1>
 
-        {% if cart %}
+    {% if messages %}
+        {% for message in messages %}
+            <div class="cart-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
 
-            {% for item in cart %}
+    {% if cart %}
 
-                <div class="cart-item">
+        {% for item in cart %}
 
-                    {% if item.product.image %}
-                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+            <div class="cart-item">
+
+                {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}"
+                         alt="{{ item.product.name }}">
+                {% endif %}
+
+                <div class="cart-item-info">
+
+                    <h3>{{ item.product.name }}</h3>
+
+                    {% if item.color %}
+                        <div class="cart-color">
+                            <span>رنگ انتخاب‌شده:</span>
+
+                            <span class="color-circle"
+                                  style="background-color: {{ item.color.hex_code }};">
+                            </span>
+
+                            <strong>{{ item.color.name }}</strong>
+                        </div>
+                    {% else %}
+                        <p>رنگ: انتخاب نشده</p>
                     {% endif %}
 
-                    <div class="cart-item-info">
-                        <h3>{{ item.product.name }}</h3>
+                    <p>
+                        قیمت واحد:
+                        {{ item.price|floatformat:0 }}
+                        تومان
+                    </p>
 
-                        <p>
-                            قیمت:
-                            {{ item.price|floatformat:0 }}
-                            تومان
-                        </p>
+                    <p>
+                        تعداد:
+                        {{ item.quantity }}
+                    </p>
 
-                        <p>
-                            تعداد: {{ item.quantity }}
-                        </p>
-
-                        <p>
-                            مجموع:
-                            {{ item.total_price|floatformat:0 }}
-                            تومان
-                        </p>
-                    </div>
-
-                    <form action="{% url 'cart_remove' item.product.id %}" method="post">
-                        {% csrf_token %}
-                        <button type="submit" class="cart-button remove-button">
-                            حذف محصول
-                        </button>
-                    </form>
+                    <p>
+                        مجموع این محصول:
+                        {{ item.total_price|floatformat:0 }}
+                        تومان
+                    </p>
 
                 </div>
 
-            {% endfor %}
+                <form action="{% url 'cart_remove' item.product.id %}"
+                      method="post">
 
-            <div class="cart-total">
-                <h2>
-                    مبلغ کل:
-                    {{ cart.get_total_price|floatformat:0 }}
-                    تومان
-                </h2>
+                    {% csrf_token %}
 
-                <a href="{% url 'home' %}" class="cart-button">
-                    ادامه خرید
-                </a>
+                    <input type="hidden"
+                           name="cart_key"
+                           value="{{ item.cart_key }}">
+
+                    <button type="submit"
+                            class="cart-button remove-button">
+                        حذف این محصول
+                    </button>
+
+                </form>
+
             </div>
 
-        {% else %}
+        {% endfor %}
 
-            <div class="empty-cart">
-                <h2>سبد خرید شما خالی است!</h2>
-                <p>هنوز محصولی به سبد خرید اضافه نکرده‌اید.</p>
+        <div class="cart-total">
 
-                <a href="{% url 'home' %}" class="cart-button">
-                    بازگشت به فروشگاه
-                </a>
-            </div>
+            <h2>
+                مبلغ کل:
+                {{ cart.get_total_price|floatformat:0 }}
+                تومان
+            </h2>
 
-        {% endif %}
+            <a href="{% url 'home' %}" class="cart-button">
+                ادامه خرید
+            </a>
 
-    </main>
+        </div>
+
+    {% else %}
+
+        <div class="empty-cart">
+
+            <h2>سبد خرید شما خالی است!</h2>
+
+            <p>هنوز محصولی به سبد خرید اضافه نکرده‌اید.</p>
+
+            <a href="{% url 'home' %}" class="cart-button">
+                بازگشت به فروشگاه
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</main>
 
 </body>
 </html>
