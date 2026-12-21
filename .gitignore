@@ -1,17 +1,8 @@
-# Python
+
 __pycache__/
 *.py[cod]
-
-# Virtual Environment
 .venv/
 venv/
-
-# Django
 db.sqlite3
-media/
-
-# Environment variables
 .env
-
-# PyCharm
 .idea/
