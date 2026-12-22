@@ -15,16 +15,8 @@ from . import (
 urlpatterns = [
     path('', views.home, name='home'),
 
-    path(
-        'product/<int:product_id>/',
-        views.product_detail,
-        name='product_detail'
-    ),
-    path(
-        'product/<int:product_id>/review/',
-        views.add_review,
-        name='add_review'
-    ),
+    path('product/<int:product_id>/', views.product_detail, name='product_detail'),
+    path('product/<int:product_id>/review/', views.add_review, name='add_review'),
 
     path('signup/', account_views.signup, name='signup'),
 
@@ -37,7 +29,42 @@ urlpatterns = [
         name='login'
     ),
 
+    # بازیابی رمز عبور با نام کاربری و ایمیل
+    path(
+        'password-reset/',
+        account_views.password_reset,
+        name='password_reset'
+    ),
+
+    path(
+        'password-reset/done/',
+        auth_views.PasswordResetDoneView.as_view(
+            template_name='store/password_reset_done.html'
+        ),
+        name='password_reset_done'
+    ),
+
+    path(
+        'password-reset/confirm/<uidb64>/<token>/',
+        auth_views.PasswordResetConfirmView.as_view(
+            template_name='store/password_reset_confirm.html',
+            success_url='/password-reset/complete/',
+            post_reset_login=True,
+            post_reset_login_backend='django.contrib.auth.backends.ModelBackend',
+        ),
+        name='password_reset_confirm'
+    ),
+
+    path(
+        'password-reset/complete/',
+        auth_views.PasswordResetCompleteView.as_view(
+            template_name='store/password_reset_complete.html'
+        ),
+        name='password_reset_complete'
+    ),
+
     path('logout/', account_views.user_logout, name='logout'),
+
     path('profile/', profile_views.profile, name='profile'),
 
     path('favorites/', favorite_views.favorite_list, name='favorite_list'),
@@ -49,11 +76,7 @@ urlpatterns = [
 
     path('cart/', cart_views.cart_detail, name='cart_detail'),
     path('cart/add/<int:product_id>/', cart_views.cart_add, name='cart_add'),
-    path(
-        'cart/remove/<int:product_id>/',
-        cart_views.cart_remove,
-        name='cart_remove'
-    ),
+    path('cart/remove/<int:product_id>/', cart_views.cart_remove, name='cart_remove'),
 
     path(
         'cart/apply-discount/',
@@ -66,21 +89,13 @@ urlpatterns = [
         name='remove_discount_code'
     ),
 
-    # تسویه حساب
-    path(
-        'checkout/',
-        order_views.checkout,
-        name='checkout'
-    ),
+    path('checkout/', order_views.checkout, name='checkout'),
 
-    # نتیجه ثبت سفارش
     path(
         'order/success/<str:order_number>/',
         order_views.order_success,
         name='order_success'
     ),
-
-    # دانلود فاکتور PDF
     path(
         'order/pdf/<str:order_number>/',
         order_views.download_order_pdf,

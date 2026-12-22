@@ -1,7 +1,10 @@
 
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import UserCreationForm, PasswordResetForm
+
+
+User = get_user_model()
 
 
 class PersianUserCreationForm(UserCreationForm):
@@ -19,6 +22,16 @@ class PersianUserCreationForm(UserCreationForm):
             'placeholder': 'نام کاربری دلخواه',
             'autocomplete': 'username',
             'dir': 'rtl',
+        })
+    )
+
+    email = forms.EmailField(
+        label='آدرس ایمیل',
+        required=True,
+        widget=forms.EmailInput(attrs={
+            'placeholder': 'example@gmail.com',
+            'autocomplete': 'email',
+            'dir': 'ltr',
         })
     )
 
@@ -49,11 +62,11 @@ class PersianUserCreationForm(UserCreationForm):
     }
 
     class Meta(UserCreationForm.Meta):
-        fields = ('username',)
+        model = User
+        fields = ('username', 'email')
 
     def clean_username(self):
         username = self.cleaned_data.get('username')
-        User = get_user_model()
 
         if User.objects.filter(username__iexact=username).exists():
             raise forms.ValidationError(
@@ -61,6 +74,59 @@ class PersianUserCreationForm(UserCreationForm):
             )
 
         return username
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email', '').strip().lower()
+
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                'این ایمیل قبلاً در نوا استور ثبت شده است.'
+            )
+
+        return email
+
+
+class PersianPasswordResetForm(PasswordResetForm):
+
+    username = forms.CharField(
+        label='نام کاربری',
+        max_length=150,
+        required=True,
+        widget=forms.TextInput(attrs={
+            'placeholder': 'نام کاربری حساب شما',
+            'autocomplete': 'username',
+            'dir': 'rtl',
+        })
+    )
+
+    email = forms.EmailField(
+        label='آدرس ایمیل',
+        required=True,
+        widget=forms.EmailInput(attrs={
+            'placeholder': 'example@gmail.com',
+            'autocomplete': 'email',
+            'dir': 'ltr',
+        })
+    )
+
+    def clean_username(self):
+        return self.cleaned_data['username'].strip()
+
+    def clean_email(self):
+        return self.cleaned_data['email'].strip().lower()
+
+    def get_users(self, email):
+        username = self.cleaned_data.get('username', '')
+
+        users = User.objects.filter(
+            username__iexact=username,
+            email__iexact=email,
+            is_active=True
+        )
+
+        for user in users:
+            if user.has_usable_password():
+                yield user
 
 
 class CheckoutForm(forms.Form):
