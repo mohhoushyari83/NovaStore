@@ -98,6 +98,36 @@
             color: #777;
         }
 
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-left: 52px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            color: #a78bfa;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 0;
+        }
+
+        .toggle-password:hover {
+            color: #c4b5fd;
+        }
+
         .helptext {
             display: block;
             margin-top: 8px;
@@ -114,7 +144,6 @@
             margin: 8px 0 0;
         }
 
-        /* نوار قدرت رمز عبور */
         .password-strength {
             margin-top: 14px;
             display: none;
@@ -304,7 +333,20 @@
                     {{ field.label }}
                 </label>
 
-                {{ field }}
+                {% if field.name == 'password1' or field.name == 'password2' %}
+                    <div class="password-wrapper">
+                        {{ field }}
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="{{ field.id_for_label }}"
+                            aria-label="نمایش رمز عبور"
+                            title="نمایش یا مخفی کردن رمز عبور"
+                        >👁</button>
+                    </div>
+                {% else %}
+                    {{ field }}
+                {% endif %}
 
                 {% if field.name == 'password1' %}
                     <div class="password-strength" id="passwordStrength">
@@ -372,6 +414,30 @@
 </div>
 
 <script>
+    // نمایش و مخفی کردن رمز عبور
+    document.querySelectorAll('.toggle-password').forEach(button => {
+
+        button.addEventListener('click', function () {
+
+            const input = document.getElementById(this.dataset.target);
+
+            if (!input) return;
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                this.textContent = '🙈';
+                this.setAttribute('aria-label', 'مخفی کردن رمز عبور');
+            } else {
+                input.type = 'password';
+                this.textContent = '👁';
+                this.setAttribute('aria-label', 'نمایش رمز عبور');
+            }
+
+        });
+
+    });
+
+    // سنجش قدرت رمز عبور
     const passwordInput = document.getElementById('id_password1');
     const strengthBox = document.getElementById('passwordStrength');
     const strengthFill = document.getElementById('strengthFill');
@@ -458,6 +524,7 @@
                 'aria-valuenow',
                 parseInt(width)
             );
+
         });
     }
 </script>

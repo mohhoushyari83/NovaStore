@@ -131,3 +131,12 @@ MEDIA_ROOT = BASE_DIR / 'media'
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
+
+
+# تنظیمات ایمیل آزمایشی برای بازیابی رمز عبور
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+DEFAULT_FROM_EMAIL = 'NOVA STORE <noreply@novastore.local>'
+
+# آدرس سایت برای لینک بازیابی رمز
+PASSWORD_RESET_TIMEOUT = 3600

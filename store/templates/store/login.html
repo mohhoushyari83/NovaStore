@@ -94,11 +94,57 @@
             box-shadow: 0 0 0 3px rgba(139,92,246,.13);
         }
 
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-left: 52px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            color: #a78bfa;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 0;
+        }
+
+        .toggle-password:hover {
+            color: #c4b5fd;
+        }
+
         .errorlist {
             padding-right: 20px;
             color: #f87171;
             font-size: 13px;
             line-height: 2;
+        }
+
+        .forgot-password {
+            display: block;
+            width: fit-content;
+            margin: -8px 0 18px auto;
+            color: #c4b5fd;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .25s;
+        }
+
+        .forgot-password:hover {
+            color: #fff;
+            transform: translateX(-3px);
         }
 
         .submit-button {
@@ -182,13 +228,30 @@
                     {% endif %}
                 </label>
 
-                {{ field }}
+                {% if field.name == 'password' %}
+                    <div class="password-wrapper">
+                        {{ field }}
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            aria-label="نمایش رمز عبور"
+                            title="نمایش یا مخفی کردن رمز عبور"
+                        >👁</button>
+                    </div>
+                {% else %}
+                    {{ field }}
+                {% endif %}
 
                 {{ field.errors }}
 
             </div>
 
         {% endfor %}
+
+        <a href="{% url 'password_reset' %}" class="forgot-password">
+            🔑 رمز عبورت رو فراموش کردی؟
+        </a>
 
         <input type="hidden" name="next" value="{{ next }}">
 
@@ -208,6 +271,30 @@
     </a>
 
 </div>
+
+<script>
+    const toggleButton = document.querySelector('.toggle-password');
+
+    if (toggleButton) {
+        toggleButton.addEventListener('click', function () {
+
+            const passwordInput = document.getElementById('id_password');
+
+            if (!passwordInput) return;
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                this.textContent = '🙈';
+                this.setAttribute('aria-label', 'مخفی کردن رمز عبور');
+            } else {
+                passwordInput.type = 'password';
+                this.textContent = '👁';
+                this.setAttribute('aria-label', 'نمایش رمز عبور');
+            }
+
+        });
+    }
+</script>
 
 </body>
 </html>
