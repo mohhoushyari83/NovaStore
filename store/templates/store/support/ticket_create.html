@@ -1,0 +1,242 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}ثبت درخواست پشتیبانی | نوا استور{% endblock %}
+
+{% block extra_css %}
+<style>
+    .support-form-page {
+        max-width: 800px;
+        margin: 45px auto;
+        padding: 0 18px 60px;
+        direction: rtl;
+        color: #f5f3ff;
+    }
+
+    .form-card {
+        background: #191526;
+        border: 1px solid #39294f;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 15px 40px rgba(0,0,0,.2);
+    }
+
+    .form-header {
+        background: linear-gradient(135deg, #28134f, #6735b5);
+        padding: 30px;
+    }
+
+    .form-header h1 {
+        font-size: 24px;
+        font-weight: 900;
+        margin: 0 0 10px;
+    }
+
+    .form-header p {
+        color: #e6d9ff;
+        line-height: 2;
+        margin: 0;
+    }
+
+    .support-form {
+        padding: 30px;
+    }
+
+    .form-group {
+        margin-bottom: 24px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 800;
+        color: #e8ddff;
+    }
+
+    .support-form input,
+    .support-form select,
+    .support-form textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 14px 15px;
+        border: 1px solid #49365f;
+        border-radius: 12px;
+        background: #110e1b;
+        color: #fff;
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        transition: .2s;
+    }
+
+    .support-form textarea {
+        resize: vertical;
+        min-height: 160px;
+        line-height: 2;
+    }
+
+    .support-form input:focus,
+    .support-form select:focus,
+    .support-form textarea:focus {
+        border-color: #9b70ed;
+        box-shadow: 0 0 0 3px rgba(139,92,246,.13);
+    }
+
+    .support-form select option {
+        background: #191526;
+        color: white;
+    }
+
+    .form-help {
+        color: #a99dbb;
+        font-size: 12px;
+        margin-top: 8px;
+        line-height: 1.8;
+    }
+
+    .field-error {
+        color: #ff8298;
+        font-size: 13px;
+        margin-top: 8px;
+    }
+
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 30px;
+    }
+
+    .submit-btn {
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #7540c9, #9b62ec);
+        color: white;
+        padding: 14px 25px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 900;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(117,64,201,.3);
+    }
+
+    .back-btn {
+        color: #c4a5ff;
+        text-decoration: none;
+        padding: 12px 18px;
+        border: 1px solid #49365f;
+        border-radius: 12px;
+        font-weight: 700;
+    }
+
+    .back-btn:hover {
+        background: #292039;
+    }
+
+    .form-error {
+        background: #48202c;
+        border: 1px solid #85384d;
+        color: #ffb1bf;
+        padding: 13px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        line-height: 1.8;
+    }
+
+    @media(max-width:600px) {
+        .form-header,
+        .support-form {
+            padding: 22px 18px;
+        }
+
+        .form-header h1 {
+            font-size: 21px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="support-form-page">
+
+    <div class="form-card">
+
+        <div class="form-header">
+            <h1>✉️ ثبت درخواست پشتیبانی</h1>
+            <p>
+                موضوع درخواست و توضیحات مشکل خود را وارد کن.
+                تیم پشتیبانی نوا استور در همین بخش به تو پاسخ خواهد داد.
+            </p>
+        </div>
+
+        <form method="post" class="support-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.subject.id_for_label }}">
+                    موضوع درخواست
+                </label>
+
+                {{ form.subject }}
+
+                {% for error in form.subject.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.category.id_for_label }}">
+                    دسته‌بندی مشکل
+                </label>
+
+                {{ form.category }}
+
+                {% for error in form.category.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.initial_message.id_for_label }}">
+                    شرح کامل مشکل
+                </label>
+
+                {{ form.initial_message }}
+
+                <div class="form-help">
+                    لطفاً مشکل خود را با جزئیات توضیح بده تا بهتر بتوانیم راهنمایی‌ات کنیم.
+                </div>
+
+                {% for error in form.initial_message.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="submit-btn">
+                    ثبت درخواست و ارسال پیام
+                </button>
+
+                <a href="{% url 'support_ticket_list' %}" class="back-btn">
+                    بازگشت
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

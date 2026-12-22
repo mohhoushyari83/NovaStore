@@ -85,6 +85,29 @@
     margin-top: 12px;
 }
 
+.delete-avatar-form {
+    margin-top: 12px;
+    text-align: center;
+}
+
+.delete-avatar-button {
+    border: 1px solid rgba(248,113,113,.25);
+    background: rgba(239,68,68,.09);
+    color: #fca5a5;
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.delete-avatar-button:hover {
+    background: rgba(239,68,68,.2);
+    border-color: #f87171;
+    color: #fff;
+}
+
 .profile-heading h1 {
     font-size: 25px;
     margin-bottom: 9px;
@@ -307,6 +330,21 @@
                     </label>
 
                     <div class="avatar-hint">تغییر عکس پروفایل</div>
+
+                    {% if profile.image %}
+                        <form
+                            method="post"
+                            class="delete-avatar-form"
+                            onsubmit="return confirm('آیا از حذف عکس پروفایل خود مطمئن هستید؟');"
+                        >
+                            {% csrf_token %}
+                            <input type="hidden" name="delete_profile_image" value="1">
+
+                            <button type="submit" class="delete-avatar-button">
+                                🗑️ حذف عکس پروفایل
+                            </button>
+                        </form>
+                    {% endif %}
 
                 </div>
 

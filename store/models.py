@@ -1,4 +1,3 @@
-
 import uuid
 
 from django.db import models
@@ -499,3 +498,183 @@ class OrderItem(models.Model):
     class Meta:
         verbose_name = 'محصول سفارش'
         verbose_name_plural = 'محصولات سفارش'
+
+
+class Notification(models.Model):
+
+    TYPE_CHOICES = [
+        ('order', 'سفارش'),
+        ('payment', 'پرداخت'),
+        ('discount', 'تخفیف'),
+        ('general', 'اطلاعیه عمومی'),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='notifications',
+        verbose_name='کاربر'
+    )
+
+    title = models.CharField(
+        max_length=200,
+        verbose_name='عنوان اعلان'
+    )
+
+    message = models.TextField(
+        verbose_name='متن اعلان'
+    )
+
+    notification_type = models.CharField(
+        max_length=20,
+        choices=TYPE_CHOICES,
+        default='general',
+        verbose_name='نوع اعلان'
+    )
+
+    link = models.CharField(
+        max_length=500,
+        blank=True,
+        verbose_name='لینک مرتبط'
+    )
+
+    is_read = models.BooleanField(
+        default=False,
+        verbose_name='خوانده شده'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='تاریخ ایجاد'
+    )
+
+    def __str__(self):
+        return f'{self.title} - {self.user}'
+
+    class Meta:
+        verbose_name = 'اعلان'
+        verbose_name_plural = 'اعلان‌ها'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(
+                fields=['user', 'is_read', '-created_at'],
+                name='notif_user_read_date_idx'
+            )
+        ]
+
+
+
+class SupportTicket(models.Model):
+
+    STATUS_CHOICES = [
+        ('open', 'باز'),
+        ('in_progress', 'در حال بررسی'),
+        ('answered', 'پاسخ داده شده'),
+        ('closed', 'بسته شده'),
+    ]
+
+    CATEGORY_CHOICES = [
+        ('order', 'پیگیری سفارش'),
+        ('payment', 'مشکل پرداخت'),
+        ('product', 'مشکل محصول'),
+        ('account', 'حساب کاربری'),
+        ('shipping', 'ارسال و تحویل'),
+        ('other', 'سایر موارد'),
+    ]
+
+    ticket_number = models.CharField(
+        max_length=20,
+        unique=True,
+        blank=True,
+        verbose_name='شماره تیکت'
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='support_tickets',
+        verbose_name='کاربر'
+    )
+
+    subject = models.CharField(
+        max_length=200,
+        verbose_name='موضوع درخواست'
+    )
+
+    category = models.CharField(
+        max_length=20,
+        choices=CATEGORY_CHOICES,
+        default='other',
+        verbose_name='دسته‌بندی'
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='open',
+        verbose_name='وضعیت درخواست'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='تاریخ ثبت'
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        verbose_name='آخرین بروزرسانی'
+    )
+
+    def save(self, *args, **kwargs):
+        if not self.ticket_number:
+            self.ticket_number = 'SUP-' + uuid.uuid4().hex[:10].upper()
+
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f'{self.ticket_number} - {self.subject}'
+
+    class Meta:
+        verbose_name = 'درخواست پشتیبانی'
+        verbose_name_plural = 'درخواست‌های پشتیبانی'
+        ordering = ['-updated_at']
+
+
+class SupportMessage(models.Model):
+
+    ticket = models.ForeignKey(
+        SupportTicket,
+        on_delete=models.CASCADE,
+        related_name='messages',
+        verbose_name='درخواست پشتیبانی'
+    )
+
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='support_messages',
+        verbose_name='فرستنده'
+    )
+
+    message = models.TextField(
+        verbose_name='متن پیام'
+    )
+
+    is_admin_reply = models.BooleanField(
+        default=False,
+        verbose_name='پاسخ پشتیبانی'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='تاریخ ارسال'
+    )
+
+    def __str__(self):
+        return f'پیام تیکت {self.ticket.ticket_number}'
+
+    class Meta:
+        verbose_name = 'پیام پشتیبانی'
+        verbose_name_plural = 'پیام‌های پشتیبانی'
+        ordering = ['created_at']
+

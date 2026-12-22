@@ -9,6 +9,9 @@ from . import (
     profile_views,
     favorite_views,
     order_views,
+    notification_views,
+    support_views,
+    customer_order_views,
 )
 
 
@@ -29,12 +32,7 @@ urlpatterns = [
         name='login'
     ),
 
-    # بازیابی رمز عبور با نام کاربری و ایمیل
-    path(
-        'password-reset/',
-        account_views.password_reset,
-        name='password_reset'
-    ),
+    path('password-reset/', account_views.password_reset, name='password_reset'),
 
     path(
         'password-reset/done/',
@@ -64,7 +62,6 @@ urlpatterns = [
     ),
 
     path('logout/', account_views.user_logout, name='logout'),
-
     path('profile/', profile_views.profile, name='profile'),
 
     path('favorites/', favorite_views.favorite_list, name='favorite_list'),
@@ -91,14 +88,44 @@ urlpatterns = [
 
     path('checkout/', order_views.checkout, name='checkout'),
 
+    path('order/success/<str:order_number>/', order_views.order_success, name='order_success'),
+    path('order/pdf/<str:order_number>/', order_views.download_order_pdf, name='order_pdf'),
+
+    path('my-orders/', customer_order_views.customer_order_list, name='customer_order_list'),
     path(
-        'order/success/<str:order_number>/',
-        order_views.order_success,
-        name='order_success'
+        'my-orders/<str:order_number>/',
+        customer_order_views.customer_order_detail,
+        name='customer_order_detail'
+    ),
+
+    # اعلان‌ها
+    path(
+        'notifications/read/<int:notification_id>/',
+        notification_views.mark_notification_read,
+        name='mark_notification_read'
     ),
     path(
-        'order/pdf/<str:order_number>/',
-        order_views.download_order_pdf,
-        name='order_pdf'
+        'notifications/read-all/',
+        notification_views.mark_all_notifications_read,
+        name='mark_all_notifications_read'
+    ),
+    path(
+        'notifications/delete/<int:notification_id>/',
+        notification_views.delete_notification,
+        name='delete_notification'
+    ),
+    path(
+        'notifications/delete-all/',
+        notification_views.delete_all_notifications,
+        name='delete_all_notifications'
+    ),
+
+    # پشتیبانی
+    path('support/', support_views.support_ticket_list, name='support_ticket_list'),
+    path('support/create/', support_views.support_ticket_create, name='support_ticket_create'),
+    path(
+        'support/ticket/<int:ticket_id>/',
+        support_views.support_ticket_detail,
+        name='support_ticket_detail'
     ),
 ]

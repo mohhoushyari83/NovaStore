@@ -1,0 +1,332 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}گفت‌وگوی پشتیبانی | نوا استور{% endblock %}
+
+{% block extra_css %}
+<style>
+    .support-chat-page {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 16px 60px;
+        direction: rtl;
+        color: #f5f3ff;
+    }
+
+    .chat-card {
+        background: #191526;
+        border: 1px solid #39294f;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 15px 40px rgba(0,0,0,.2);
+    }
+
+    .chat-header {
+        background: linear-gradient(135deg, #28134f, #6735b5);
+        padding: 25px 28px;
+    }
+
+    .chat-header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+    }
+
+    .chat-header h1 {
+        font-size: 21px;
+        font-weight: 900;
+        margin: 0;
+    }
+
+    .ticket-number {
+        direction: ltr;
+        display: inline-block;
+        color: #e2d2ff;
+        font-size: 13px;
+    }
+
+    .ticket-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        color: #e6d9ff;
+        font-size: 13px;
+        line-height: 2;
+    }
+
+    .ticket-status {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 800;
+        background: rgba(255,255,255,.15);
+    }
+
+    .chat-messages {
+        padding: 28px;
+        min-height: 280px;
+        max-height: 600px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .message-row {
+        display: flex;
+        flex-direction: column;
+        max-width: 82%;
+    }
+
+    .message-row.user-message {
+        align-self: flex-start;
+        align-items: flex-start;
+    }
+
+    .message-row.admin-message {
+        align-self: flex-end;
+        align-items: flex-end;
+    }
+
+    .message-sender {
+        font-size: 12px;
+        color: #a99dbb;
+        margin: 0 8px 7px;
+    }
+
+    .message-bubble {
+        padding: 14px 17px;
+        border-radius: 17px;
+        line-height: 2;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .user-message .message-bubble {
+        background: #30243f;
+        border: 1px solid #49365f;
+        border-bottom-left-radius: 5px;
+        color: #f5f0ff;
+    }
+
+    .admin-message .message-bubble {
+        background: linear-gradient(135deg, #6032a9, #7846c5);
+        border: 1px solid #9566dc;
+        border-bottom-right-radius: 5px;
+        color: white;
+    }
+
+    .message-date {
+        font-size: 11px;
+        color: #91869f;
+        margin: 6px 8px 0;
+    }
+
+    .chat-divider {
+        height: 1px;
+        background: #39294f;
+    }
+
+    .reply-area {
+        padding: 25px 28px 28px;
+    }
+
+    .reply-area h3 {
+        font-size: 17px;
+        margin: 0 0 15px;
+    }
+
+    .reply-area textarea {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 120px;
+        resize: vertical;
+        background: #110e1b;
+        border: 1px solid #49365f;
+        border-radius: 13px;
+        color: white;
+        padding: 14px;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 2;
+        outline: none;
+    }
+
+    .reply-area textarea:focus {
+        border-color: #9b70ed;
+        box-shadow: 0 0 0 3px rgba(139,92,246,.13);
+    }
+
+    .send-btn {
+        display: inline-block;
+        margin-top: 14px;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #7540c9, #9b62ec);
+        color: white;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 900;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .send-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(117,64,201,.3);
+    }
+
+    .closed-notice {
+        margin: 25px 28px;
+        padding: 17px;
+        border-radius: 12px;
+        background: #43212b;
+        border: 1px solid #85384d;
+        color: #ffb1bf;
+        text-align: center;
+        line-height: 2;
+    }
+
+    .back-link {
+        display: inline-block;
+        color: #c4a5ff;
+        text-decoration: none;
+        margin-bottom: 18px;
+        font-weight: 800;
+    }
+
+    .back-link:hover {
+        color: white;
+    }
+
+    .form-errors {
+        color: #ff9aab;
+        font-size: 13px;
+        margin-top: 10px;
+    }
+
+    @media(max-width:600px) {
+        .chat-header,
+        .chat-messages,
+        .reply-area {
+            padding: 20px 16px;
+        }
+
+        .message-row {
+            max-width: 95%;
+        }
+
+        .chat-header h1 {
+            font-size: 18px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="support-chat-page">
+
+    <a href="{% url 'support_ticket_list' %}" class="back-link">
+        ← بازگشت به درخواست‌های پشتیبانی
+    </a>
+
+    <div class="chat-card">
+
+        <div class="chat-header">
+            <div class="chat-header-top">
+                <h1>{{ ticket.subject }}</h1>
+
+                <span class="ticket-number">
+                    {{ ticket.ticket_number }}
+                </span>
+            </div>
+
+            <div class="ticket-meta">
+                <span>📁 {{ ticket.get_category_display }}</span>
+                <span>📅 {{ ticket.created_at|date:"Y/m/d - H:i" }}</span>
+                <span class="ticket-status">
+                    {{ ticket.get_status_display }}
+                </span>
+            </div>
+        </div>
+
+        <div class="chat-messages">
+
+            {% for message in ticket.messages.all %}
+
+                {% if message.is_admin_reply %}
+                    <div class="message-row admin-message">
+                        <span class="message-sender">
+                            🎧 پشتیبانی نوا استور
+                        </span>
+                {% else %}
+                    <div class="message-row user-message">
+                        <span class="message-sender">
+                            👤 {{ message.sender.username }}
+                        </span>
+                {% endif %}
+
+                    <div class="message-bubble">{{ message.message }}</div>
+
+                    <span class="message-date">
+                        {{ message.created_at|date:"Y/m/d - H:i" }}
+                    </span>
+                </div>
+
+            {% empty %}
+                <p>هنوز پیامی در این درخواست ثبت نشده است.</p>
+            {% endfor %}
+
+        </div>
+
+        <div class="chat-divider"></div>
+
+        {% if ticket.status == 'closed' %}
+
+            <div class="closed-notice">
+                🔒 این درخواست توسط پشتیبانی بسته شده است.
+                امکان ارسال پیام جدید وجود ندارد.
+            </div>
+
+        {% else %}
+
+            <form method="post" class="reply-area">
+                {% csrf_token %}
+
+                <h3>✍️ ارسال پیام جدید</h3>
+
+                {{ form.message }}
+
+                {% if form.message.errors %}
+                    <div class="form-errors">
+                        {{ form.message.errors }}
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="send-btn">
+                    ارسال پیام
+                </button>
+            </form>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const chatMessages = document.querySelector('.chat-messages');
+
+        if (chatMessages) {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    });
+</script>
+{% endblock %}

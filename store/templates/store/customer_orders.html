@@ -1,0 +1,346 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}سفارش‌های من | نوا استور{% endblock %}
+
+{% block extra_css %}
+<style>
+    .orders-page {
+        max-width: 1150px;
+        margin: 45px auto;
+        padding: 0 20px 70px;
+        direction: rtl;
+        color: #eeeafc;
+    }
+
+    .orders-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .orders-heading h1 {
+        font-size: 27px;
+        color: #fff;
+        margin: 0 0 8px;
+    }
+
+    .orders-heading p {
+        color: #aaa1bf;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .orders-count {
+        background: rgba(167,139,250,.13);
+        border: 1px solid rgba(167,139,250,.25);
+        color: #c4b5fd;
+        padding: 10px 17px;
+        border-radius: 12px;
+        font-size: 13px;
+    }
+
+    .orders-list {
+        display: grid;
+        gap: 18px;
+    }
+
+    .order-card {
+        background: #211b35;
+        border: 1px solid rgba(255,255,255,.09);
+        border-radius: 19px;
+        padding: 22px;
+        transition: .2s;
+    }
+
+    .order-card:hover {
+        border-color: rgba(167,139,250,.5);
+        transform: translateY(-2px);
+    }
+
+    .order-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-bottom: 17px;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .order-number {
+        color: #fff;
+        font-weight: 800;
+        font-size: 15px;
+    }
+
+    .order-date {
+        color: #9990ae;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .order-status {
+        padding: 8px 13px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .status-pending {
+        background: rgba(245,158,11,.13);
+        color: #fbbf24;
+    }
+
+    .status-confirmed {
+        background: rgba(59,130,246,.13);
+        color: #60a5fa;
+    }
+
+    .status-processing {
+        background: rgba(168,85,247,.14);
+        color: #c084fc;
+    }
+
+    .status-shipped {
+        background: rgba(14,165,233,.13);
+        color: #38bdf8;
+    }
+
+    .status-delivered {
+        background: rgba(34,197,94,.13);
+        color: #4ade80;
+    }
+
+    .status-cancelled {
+        background: rgba(239,68,68,.13);
+        color: #f87171;
+    }
+
+    .order-info {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        padding: 20px 0;
+    }
+
+    .info-label {
+        display: block;
+        color: #9990ae;
+        font-size: 11px;
+        margin-bottom: 8px;
+    }
+
+    .info-value {
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .order-total {
+        color: #a78bfa;
+        font-size: 17px;
+    }
+
+    .order-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .payment-status {
+        color: #c5bfd7;
+        font-size: 12px;
+    }
+
+    .order-detail-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 17px;
+        border-radius: 10px;
+        background: linear-gradient(135deg,#7c3aed,#a78bfa);
+        color: white;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+    .order-detail-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(124,58,237,.3);
+    }
+
+    .empty-orders {
+        text-align: center;
+        padding: 65px 20px;
+        background: #211b35;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 20px;
+    }
+
+    .empty-orders .empty-icon {
+        font-size: 55px;
+        margin-bottom: 18px;
+    }
+
+    .empty-orders h2 {
+        color: #fff;
+        font-size: 20px;
+        margin-bottom: 10px;
+    }
+
+    .empty-orders p {
+        color: #aaa1bf;
+        font-size: 13px;
+        margin-bottom: 23px;
+    }
+
+    .shop-button {
+        display: inline-block;
+        padding: 12px 23px;
+        background: #7c3aed;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 11px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    @media(max-width:600px) {
+        .orders-page {
+            margin-top: 25px;
+            padding-left: 13px;
+            padding-right: 13px;
+        }
+
+        .orders-heading h1 {
+            font-size: 22px;
+        }
+
+        .order-card {
+            padding: 16px;
+        }
+
+        .order-info {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .order-total {
+            font-size: 14px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="orders-page">
+
+    <div class="orders-heading">
+        <div>
+            <h1>📦 سفارش‌های من</h1>
+            <p>در این قسمت می‌توانی تمام سفارش‌های خود را مشاهده و پیگیری کنی.</p>
+        </div>
+
+        <div class="orders-count">
+            تعداد سفارش‌ها: {{ orders|length }}
+        </div>
+    </div>
+
+    {% if orders %}
+
+        <div class="orders-list">
+
+            {% for order in orders %}
+
+                <div class="order-card">
+
+                    <div class="order-top">
+                        <div>
+                            <div class="order-number">
+                                سفارش #{{ order.order_number }}
+                            </div>
+
+                            <div class="order-date">
+                                تاریخ ثبت:
+                                {{ order.created_at|date:"Y/m/d - H:i" }}
+                            </div>
+                        </div>
+
+                        <span class="order-status status-{{ order.status }}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="order-info">
+
+                        <div>
+                            <span class="info-label">مبلغ نهایی</span>
+                            <span class="info-value order-total">
+                                {{ order.total_price|floatformat:0 }} تومان
+                            </span>
+                        </div>
+
+                        <div>
+                            <span class="info-label">تعداد کالاها</span>
+                            <span class="info-value">
+                                {{ order.items.all|length }} عدد
+                            </span>
+                        </div>
+
+                        <div>
+                            <span class="info-label">روش پرداخت</span>
+                            <span class="info-value">
+                                {{ order.get_payment_method_display }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div class="order-bottom">
+
+                        <div class="payment-status">
+                            وضعیت پرداخت:
+                            <strong>{{ order.get_payment_status_display }}</strong>
+                        </div>
+
+                        <a
+                            href="{% url 'customer_order_detail' order.order_number %}"
+                            class="order-detail-button"
+                        >
+                            مشاهده جزئیات سفارش ←
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-orders">
+            <div class="empty-icon">🛍️</div>
+            <h2>هنوز سفارشی ثبت نکرده‌ای!</h2>
+            <p>بعد از خرید محصولات، سفارش‌هایت در این قسمت نمایش داده می‌شوند.</p>
+
+            <a href="{% url 'home' %}" class="shop-button">
+                مشاهده محصولات
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

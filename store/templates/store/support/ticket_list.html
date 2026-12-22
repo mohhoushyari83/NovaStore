@@ -1,0 +1,248 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}پشتیبانی | نوا استور{% endblock %}
+
+{% block extra_css %}
+<style>
+    .support-page {
+        max-width: 1100px;
+        margin: 45px auto;
+        padding: 0 18px 60px;
+        direction: rtl;
+        color: #f5f3ff;
+    }
+
+    .support-hero {
+        background: linear-gradient(135deg, #25134d, #5426a5, #7c3aed);
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 24px;
+        padding: 35px;
+        margin-bottom: 30px;
+        box-shadow: 0 15px 40px rgba(0,0,0,.2);
+    }
+
+    .support-hero h1 {
+        font-size: 27px;
+        margin: 0 0 12px;
+        font-weight: 900;
+    }
+
+    .support-hero p {
+        color: #e9ddff;
+        line-height: 2;
+        margin: 0 0 22px;
+    }
+
+    .support-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 22px;
+        border-radius: 12px;
+        background: #fff;
+        color: #5426a5;
+        text-decoration: none;
+        font-weight: 800;
+        transition: .2s;
+    }
+
+    .support-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,.2);
+    }
+
+    .support-section-title {
+        font-size: 21px;
+        font-weight: 900;
+        margin: 35px 0 18px;
+    }
+
+    .ticket-card {
+        background: #191526;
+        border: 1px solid #342747;
+        border-radius: 18px;
+        padding: 22px;
+        margin-bottom: 15px;
+        transition: .2s;
+    }
+
+    .ticket-card:hover {
+        border-color: #8956e8;
+        transform: translateY(-2px);
+    }
+
+    .ticket-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+    }
+
+    .ticket-number {
+        color: #bda0ff;
+        font-size: 13px;
+        direction: ltr;
+        display: inline-block;
+    }
+
+    .ticket-card h3 {
+        font-size: 18px;
+        margin: 0 0 12px;
+    }
+
+    .ticket-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        color: #aaa1ba;
+        font-size: 13px;
+        margin-bottom: 17px;
+    }
+
+    .ticket-status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .status-open {
+        background: #493514;
+        color: #ffd27b;
+    }
+
+    .status-in_progress {
+        background: #183c5b;
+        color: #85d0ff;
+    }
+
+    .status-answered {
+        background: #174b37;
+        color: #7ef0b5;
+    }
+
+    .status-closed {
+        background: #43212b;
+        color: #ff9aab;
+    }
+
+    .ticket-link {
+        color: #c4a5ff;
+        text-decoration: none;
+        font-weight: 800;
+    }
+
+    .ticket-link:hover {
+        color: white;
+    }
+
+    .empty-support {
+        text-align: center;
+        padding: 55px 20px;
+        background: #191526;
+        border: 1px dashed #514064;
+        border-radius: 20px;
+    }
+
+    .empty-support .empty-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+    }
+
+    .empty-support h3 {
+        font-size: 19px;
+        margin-bottom: 10px;
+    }
+
+    .empty-support p {
+        color: #aaa1ba;
+        margin-bottom: 22px;
+    }
+
+    @media(max-width:600px) {
+        .support-hero {
+            padding: 25px 20px;
+        }
+
+        .support-hero h1 {
+            font-size: 22px;
+        }
+
+        .ticket-card {
+            padding: 17px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="support-page">
+
+    <section class="support-hero">
+        <h1>🎧 مرکز پشتیبانی نوا استور</h1>
+        <p>
+            اگر در خرید، پرداخت، ارسال سفارش یا استفاده از سایت مشکلی داری،
+            درخواست خود را ثبت کن. کارشناسان ما در همین بخش به تو پاسخ می‌دهند.
+        </p>
+
+        <a href="{% url 'support_ticket_create' %}" class="support-btn">
+            ✚ ثبت درخواست جدید
+        </a>
+    </section>
+
+    <h2 class="support-section-title">📨 درخواست‌های پشتیبانی من</h2>
+
+    {% if tickets %}
+        {% for ticket in tickets %}
+            <div class="ticket-card">
+
+                <div class="ticket-top">
+                    <span class="ticket-number">
+                        {{ ticket.ticket_number }}
+                    </span>
+
+                    <span class="ticket-status status-{{ ticket.status }}">
+                        {{ ticket.get_status_display }}
+                    </span>
+                </div>
+
+                <h3>{{ ticket.subject }}</h3>
+
+                <div class="ticket-info">
+                    <span>📁 {{ ticket.get_category_display }}</span>
+                    <span>📅 {{ ticket.created_at|date:"Y/m/d - H:i" }}</span>
+                    <span>💬 {{ ticket.messages.count }} پیام</span>
+                </div>
+
+                <a
+                    href="{% url 'support_ticket_detail' ticket.id %}"
+                    class="ticket-link"
+                >
+                    مشاهده گفت‌وگو ←
+                </a>
+
+            </div>
+        {% endfor %}
+
+    {% else %}
+        <div class="empty-support">
+            <div class="empty-icon">💬</div>
+            <h3>هنوز درخواست پشتیبانی ثبت نکرده‌ای!</h3>
+            <p>
+                اگر سؤالی داری یا با مشکلی روبه‌رو شده‌ای،
+                از طریق دکمه زیر با ما در ارتباط باش.
+            </p>
+
+            <a href="{% url 'support_ticket_create' %}" class="support-btn">
+                ثبت اولین درخواست
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

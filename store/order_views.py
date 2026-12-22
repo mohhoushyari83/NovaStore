@@ -1,4 +1,3 @@
-
 import os
 from io import BytesIO
 from decimal import Decimal, ROUND_HALF_UP
@@ -14,6 +13,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.utils import timezone
+from django.urls import reverse
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_RIGHT, TA_CENTER, TA_LEFT
@@ -29,7 +29,14 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from .models import Product, ProductColor, DiscountCode, Order, OrderItem
+from .models import (
+    Product,
+    ProductColor,
+    DiscountCode,
+    Order,
+    OrderItem,
+    Notification,
+)
 from .forms import CheckoutForm
 from .cart import Cart
 
@@ -269,6 +276,21 @@ def checkout(request):
                 if discount:
                     discount.used_count += 1
                     discount.save(update_fields=['used_count'])
+
+                # ایجاد اعلان ثبت سفارش برای کاربر
+                Notification.objects.create(
+                    user=request.user,
+                    title='سفارش شما ثبت شد',
+                    message=(
+                        f'سفارش شماره {order.order_number} با موفقیت ثبت شد. '
+                        f'مبلغ نهایی سفارش: {money(order.total_price)}'
+                    ),
+                    notification_type='order',
+                    link=reverse(
+                        'order_success',
+                        kwargs={'order_number': order.order_number}
+                    ),
+                )
 
             cart.clear()
             request.session.pop(COUPON_SESSION_KEY, None)

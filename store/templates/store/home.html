@@ -239,6 +239,8 @@
             rgba(255, 255, 255, 0.025)
         );
         border: 1px solid rgba(167, 139, 250, 0.13);
+        min-width: 0;
+        box-sizing: border-box;
     }
 
     .categories-title {
@@ -326,10 +328,44 @@
         margin: -8px 0 20px;
     }
 
+    /* نوار افقی دسته‌بندی‌ها */
+
     .categories-list {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        align-items: center;
         gap: 14px;
+
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        padding: 12px 14px 18px;
+        box-sizing: border-box;
+
+        white-space: nowrap;
+        direction: rtl;
+
+        cursor: grab;
+        user-select: none;
+        -webkit-user-select: none;
+
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+
+        scroll-behavior: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .categories-list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .categories-list.dragging {
+        cursor: grabbing;
     }
 
     .category-link {
@@ -338,6 +374,12 @@
         align-items: center;
         justify-content: center;
         gap: 9px;
+
+        flex: 0 0 auto;
+        width: max-content;
+        min-width: max-content;
+        box-sizing: border-box;
+
         padding: 12px 23px;
         border: 1px solid rgba(255, 255, 255, 0.10);
         border-radius: 50px;
@@ -346,14 +388,15 @@
         text-decoration: none;
         font-size: 14px;
         font-weight: 600;
-        transition: all .3s ease;
+        white-space: nowrap;
+
+        transition: background .3s ease, color .3s ease, border-color .3s ease;
     }
 
     .category-link:hover {
         color: white;
         background: rgba(139, 92, 246, 0.20);
         border-color: #a78bfa;
-        transform: translateY(-4px);
     }
 
     .category-link.active {
@@ -435,6 +478,7 @@
 
         .categories-list {
             gap: 10px;
+            padding: 12px 12px 18px;
         }
 
         .category-link {
@@ -586,7 +630,7 @@
             </form>
 
 
-            <div class="categories-list">
+            <div class="categories-list" id="categoriesList">
 
                 <a href="{% url 'home' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}#products"
                    class="category-link {% if not selected_category %}active{% endif %}">
@@ -826,5 +870,81 @@
     </div>
 
 </section>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const slider = document.getElementById('categoriesList');
+
+    if (!slider) return;
+
+    let isDown = false;
+    let startX = 0;
+    let scrollStart = 0;
+    let hasDragged = false;
+
+    const isRTL = getComputedStyle(slider).direction === 'rtl';
+
+    slider.addEventListener('mousedown', function (event) {
+
+        if (event.button !== 0) return;
+
+        isDown = true;
+        hasDragged = false;
+
+        slider.classList.add('dragging');
+
+        startX = event.pageX;
+        scrollStart = slider.scrollLeft;
+
+    });
+
+    window.addEventListener('mouseup', function () {
+
+        isDown = false;
+        slider.classList.remove('dragging');
+
+    });
+
+    slider.addEventListener('mouseleave', function () {
+
+        isDown = false;
+        slider.classList.remove('dragging');
+
+    });
+
+    slider.addEventListener('mousemove', function (event) {
+
+        if (!isDown) return;
+
+        const distance = event.pageX - startX;
+
+        if (Math.abs(distance) > 5) {
+            hasDragged = true;
+        }
+
+        if (hasDragged) {
+            event.preventDefault();
+
+            slider.scrollLeft = isRTL
+                ? scrollStart + distance
+                : scrollStart - distance;
+        }
+
+    });
+
+    slider.addEventListener('click', function (event) {
+
+        if (hasDragged) {
+            event.preventDefault();
+            event.stopPropagation();
+            hasDragged = false;
+        }
+
+    }, true);
+
+});
+</script>
 
 {% endblock %}

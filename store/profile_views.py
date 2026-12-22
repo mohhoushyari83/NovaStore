@@ -14,6 +14,26 @@ def profile(request):
     )
 
     if request.method == 'POST':
+
+        # حذف عکس پروفایل
+        if request.POST.get('delete_profile_image') == '1':
+
+            if profile_instance.image:
+                profile_instance.image.delete(save=True)
+
+                messages.success(
+                    request,
+                    'عکس پروفایل شما با موفقیت حذف شد.'
+                )
+            else:
+                messages.info(
+                    request,
+                    'شما در حال حاضر عکس پروفایلی ندارید.'
+                )
+
+            return redirect('profile')
+
+        # ویرایش اطلاعات پروفایل
         form = ProfileUpdateForm(
             request.POST,
             request.FILES,
@@ -33,6 +53,7 @@ def profile(request):
                 request,
                 'اطلاعات پروفایل شما با موفقیت به‌روزرسانی شد.'
             )
+
             return redirect('profile')
 
     else:
