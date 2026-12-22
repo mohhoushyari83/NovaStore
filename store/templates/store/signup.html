@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -113,6 +114,117 @@
             margin: 8px 0 0;
         }
 
+        /* نوار قدرت رمز عبور */
+        .password-strength {
+            margin-top: 14px;
+            display: none;
+        }
+
+        .strength-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 9px;
+            font-size: 12px;
+        }
+
+        .strength-title {
+            color: #aaa;
+        }
+
+        .strength-label {
+            font-weight: 700;
+            transition: .3s;
+        }
+
+        .strength-track {
+            height: 7px;
+            width: 100%;
+            background: rgba(255,255,255,.1);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 20px;
+            transition: width .35s ease, background .35s ease;
+        }
+
+        .strength-fill.weak {
+            background: #ef4444;
+        }
+
+        .strength-fill.medium {
+            background: #f59e0b;
+        }
+
+        .strength-fill.strong {
+            background: #22c55e;
+        }
+
+        .strength-fill.very-strong {
+            background: linear-gradient(90deg, #22c55e, #10b981);
+        }
+
+        .strength-label.weak {
+            color: #ef4444;
+        }
+
+        .strength-label.medium {
+            color: #f59e0b;
+        }
+
+        .strength-label.strong {
+            color: #22c55e;
+        }
+
+        .strength-label.very-strong {
+            color: #10b981;
+        }
+
+        .password-tips {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(255,255,255,.035);
+        }
+
+        .password-tips p {
+            margin: 0 0 8px;
+            font-size: 11px;
+            color: #aaa;
+        }
+
+        .password-tips ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+
+        .password-tips li {
+            color: #888;
+            font-size: 11px;
+            transition: .2s;
+        }
+
+        .password-tips li::before {
+            content: "○";
+            margin-left: 6px;
+        }
+
+        .password-tips li.valid {
+            color: #4ade80;
+        }
+
+        .password-tips li.valid::before {
+            content: "✓";
+        }
+
         .submit-button {
             width: 100%;
             padding: 14px;
@@ -194,6 +306,40 @@
 
                 {{ field }}
 
+                {% if field.name == 'password1' %}
+                    <div class="password-strength" id="passwordStrength">
+
+                        <div class="strength-header">
+                            <span class="strength-title">قدرت رمز عبور</span>
+                            <span class="strength-label" id="strengthLabel"></span>
+                        </div>
+
+                        <div
+                            class="strength-track"
+                            role="progressbar"
+                            id="strengthProgress"
+                            aria-label="قدرت رمز عبور"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="0"
+                        >
+                            <div class="strength-fill" id="strengthFill"></div>
+                        </div>
+
+                        <div class="password-tips">
+                            <p>برای ساخت رمز قوی، موارد زیر را رعایت کنید:</p>
+                            <ul>
+                                <li id="tipLength">حداقل ۸ کاراکتر</li>
+                                <li id="tipUpper">حرف بزرگ انگلیسی</li>
+                                <li id="tipLower">حرف کوچک انگلیسی</li>
+                                <li id="tipNumber">حداقل یک عدد</li>
+                                <li id="tipSpecial">علامت خاص (!@#$)</li>
+                            </ul>
+                        </div>
+
+                    </div>
+                {% endif %}
+
                 {% if field.help_text %}
                     <div class="helptext">
                         {{ field.help_text|safe }}
@@ -224,6 +370,97 @@
     </a>
 
 </div>
+
+<script>
+    const passwordInput = document.getElementById('id_password1');
+    const strengthBox = document.getElementById('passwordStrength');
+    const strengthFill = document.getElementById('strengthFill');
+    const strengthLabel = document.getElementById('strengthLabel');
+    const strengthProgress = document.getElementById('strengthProgress');
+
+    if (passwordInput && strengthBox) {
+
+        const tips = {
+            length: document.getElementById('tipLength'),
+            upper: document.getElementById('tipUpper'),
+            lower: document.getElementById('tipLower'),
+            number: document.getElementById('tipNumber'),
+            special: document.getElementById('tipSpecial')
+        };
+
+        passwordInput.addEventListener('input', function () {
+
+            const password = this.value;
+
+            if (!password) {
+                strengthBox.style.display = 'none';
+                strengthFill.style.width = '0';
+                strengthFill.className = 'strength-fill';
+                strengthLabel.textContent = '';
+                strengthProgress.setAttribute('aria-valuenow', '0');
+
+                Object.values(tips).forEach(tip => {
+                    tip.classList.remove('valid');
+                });
+
+                return;
+            }
+
+            strengthBox.style.display = 'block';
+
+            const checks = {
+                length: password.length >= 8,
+                upper: /[A-Z]/.test(password),
+                lower: /[a-z]/.test(password),
+                number: /\d/.test(password),
+                special: /[^A-Za-z0-9]/.test(password)
+            };
+
+            Object.keys(checks).forEach(key => {
+                tips[key].classList.toggle('valid', checks[key]);
+            });
+
+            let score = Object.values(checks).filter(Boolean).length;
+
+            if (password.length >= 12) {
+                score += 1;
+            }
+
+            let level;
+            let width;
+            let className;
+
+            if (score <= 2) {
+                level = 'ضعیف';
+                width = '25%';
+                className = 'weak';
+            } else if (score === 3) {
+                level = 'متوسط';
+                width = '50%';
+                className = 'medium';
+            } else if (score === 4) {
+                level = 'قوی';
+                width = '75%';
+                className = 'strong';
+            } else {
+                level = 'بسیار قوی';
+                width = '100%';
+                className = 'very-strong';
+            }
+
+            strengthFill.className = 'strength-fill ' + className;
+            strengthFill.style.width = width;
+
+            strengthLabel.className = 'strength-label ' + className;
+            strengthLabel.textContent = level;
+
+            strengthProgress.setAttribute(
+                'aria-valuenow',
+                parseInt(width)
+            );
+        });
+    }
+</script>
 
 </body>
 </html>

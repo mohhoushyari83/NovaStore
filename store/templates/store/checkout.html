@@ -1,0 +1,476 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}تسویه حساب | نوا استور{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkout-wrapper {
+        max-width: 1200px;
+        margin: 45px auto;
+        padding: 0 20px;
+        color: #fff;
+    }
+
+    .checkout-title {
+        font-size: 27px;
+        font-weight: 900;
+        margin-bottom: 30px;
+    }
+
+    .checkout-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 0.9fr;
+        gap: 25px;
+        align-items: start;
+    }
+
+    .checkout-card {
+        background: #19152b;
+        border: 1px solid #30274b;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+    }
+
+    .card-title {
+        font-size: 19px;
+        font-weight: 800;
+        margin-bottom: 25px;
+        color: #fff;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 9px;
+        color: #d7cbed;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        background: #100d1d;
+        border: 1px solid #40345f;
+        border-radius: 12px;
+        padding: 14px;
+        color: #fff;
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        transition: 0.2s;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+        border-color: #a855f7;
+        box-shadow: 0 0 0 3px rgba(168,85,247,0.12);
+    }
+
+    .form-group textarea {
+        resize: vertical;
+    }
+
+    .field-error {
+        color: #ff7777;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .payment-section {
+        margin-top: 28px;
+    }
+
+    .payment-title {
+        font-size: 16px;
+        font-weight: 900;
+        margin-bottom: 16px;
+        color: #fff;
+    }
+
+    .payment-options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .payment-option {
+        position: relative;
+        display: block;
+        cursor: pointer;
+    }
+
+    .payment-option input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .payment-content {
+        height: 100%;
+        box-sizing: border-box;
+        background: #100d1d;
+        border: 2px solid #40345f;
+        border-radius: 15px;
+        padding: 18px;
+        transition: 0.2s;
+    }
+
+    .payment-option input:checked + .payment-content {
+        border-color: #a855f7;
+        background: rgba(147,51,234,0.12);
+        box-shadow: 0 0 0 3px rgba(168,85,247,0.08);
+    }
+
+    .payment-option:hover .payment-content {
+        border-color: #a855f7;
+    }
+
+    .payment-icon {
+        font-size: 27px;
+        margin-bottom: 12px;
+    }
+
+    .payment-name {
+        font-size: 14px;
+        font-weight: 900;
+        color: #fff;
+        margin-bottom: 8px;
+    }
+
+    .payment-description {
+        color: #a99bbd;
+        font-size: 11px;
+        line-height: 2;
+    }
+
+    .payment-check {
+        display: inline-block;
+        margin-top: 12px;
+        font-size: 11px;
+        color: #c084fc;
+        font-weight: 800;
+    }
+
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid #30274b;
+        font-size: 13px;
+    }
+
+    .order-item-name {
+        color: #eee5ff;
+        line-height: 1.9;
+    }
+
+    .order-item-price {
+        white-space: nowrap;
+        font-weight: 800;
+        color: #fff;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 20px;
+        color: #c9bddc;
+        font-size: 14px;
+    }
+
+    .summary-row.discount {
+        color: #4ade80;
+    }
+
+    .summary-row.total {
+        border-top: 1px solid #40345f;
+        padding-top: 20px;
+        color: #fff;
+        font-size: 19px;
+        font-weight: 900;
+    }
+
+    .checkout-button {
+        width: 100%;
+        border: none;
+        border-radius: 13px;
+        padding: 16px;
+        margin-top: 25px;
+        background: linear-gradient(135deg, #9333ea, #6d28d9);
+        color: #fff;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 900;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .checkout-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(147,51,234,0.3);
+    }
+
+    .shipping-note {
+        margin-top: 17px;
+        padding: 13px;
+        border-radius: 12px;
+        background: rgba(34,197,94,0.08);
+        color: #86efac;
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .error-list {
+        color: #ff8585;
+        margin-bottom: 20px;
+        font-size: 13px;
+    }
+
+    @media (max-width: 850px) {
+        .checkout-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 550px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .payment-options {
+            grid-template-columns: 1fr;
+        }
+
+        .checkout-card {
+            padding: 20px;
+        }
+
+        .checkout-title {
+            font-size: 22px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checkout-wrapper">
+
+    <h1 class="checkout-title">تکمیل سفارش 🛍️</h1>
+
+    <div class="checkout-grid">
+
+        <div class="checkout-card">
+
+            <h2 class="card-title">اطلاعات گیرنده سفارش</h2>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="error-list">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>{{ form.first_name.label }}</label>
+                        {{ form.first_name }}
+                        {% for error in form.first_name.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        <label>{{ form.last_name.label }}</label>
+                        {{ form.last_name }}
+                        {% for error in form.last_name.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        <label>{{ form.phone.label }}</label>
+                        {{ form.phone }}
+                        {% for error in form.phone.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        <label>{{ form.postal_code.label }}</label>
+                        {{ form.postal_code }}
+                        {% for error in form.postal_code.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group full">
+                        <label>{{ form.address.label }}</label>
+                        {{ form.address }}
+                        {% for error in form.address.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group full">
+                        <label>{{ form.description.label }}</label>
+                        {{ form.description }}
+                        {% for error in form.description.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+
+                <div class="payment-section">
+
+                    <h3 class="payment-title">💳 انتخاب روش پرداخت</h3>
+
+                    {% if form.payment_method.errors %}
+                        <div class="field-error">
+                            {{ form.payment_method.errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="payment-options">
+
+                        <label class="payment-option">
+                            <input
+                                type="radio"
+                                name="payment_method"
+                                value="cod"
+                                {% if form.payment_method.value == 'cod' or not form.payment_method.value %}checked{% endif %}
+                            >
+
+                            <div class="payment-content">
+                                <div class="payment-icon">🚚</div>
+                                <div class="payment-name">
+                                    پرداخت در محل
+                                </div>
+                                <div class="payment-description">
+                                    مبلغ سفارش را هنگام تحویل کالا پرداخت می‌کنید.
+                                </div>
+                                <span class="payment-check">
+                                    ✓ انتخاب پرداخت هنگام تحویل
+                                </span>
+                            </div>
+                        </label>
+
+                        <label class="payment-option">
+                            <input
+                                type="radio"
+                                name="payment_method"
+                                value="online"
+                                {% if form.payment_method.value == 'online' %}checked{% endif %}
+                            >
+
+                            <div class="payment-content">
+                                <div class="payment-icon">💳</div>
+                                <div class="payment-name">
+                                    پرداخت غیرحضوری
+                                </div>
+                                <div class="payment-description">
+                                    پرداخت اینترنتی؛ درگاه بانکی در نسخه بعدی فعال خواهد شد.
+                                </div>
+                                <span class="payment-check">
+                                    ✓ انتخاب پرداخت اینترنتی
+                                </span>
+                            </div>
+                        </label>
+
+                    </div>
+                </div>
+
+                <button type="submit" class="checkout-button">
+                    ثبت نهایی سفارش
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="checkout-card">
+
+            <h2 class="card-title">خلاصه سفارش شما</h2>
+
+            {% for item in cart %}
+                <div class="order-item">
+                    <div class="order-item-name">
+                        {{ item.product.name }}
+
+                        {% if item.color %}
+                            <br>
+                            رنگ: {{ item.color.name }}
+                        {% endif %}
+
+                        <br>
+                        تعداد: {{ item.quantity }}
+                    </div>
+
+                    <div class="order-item-price">
+                        {{ item.total_price|floatformat:0 }} تومان
+                    </div>
+                </div>
+            {% endfor %}
+
+            <div class="summary-row">
+                <span>جمع محصولات</span>
+                <span>{{ subtotal|floatformat:0 }} تومان</span>
+            </div>
+
+            {% if applied_coupon %}
+                <div class="summary-row">
+                    <span>کد تخفیف ({{ applied_coupon.discount_percent }}٪)</span>
+                    <span>{{ applied_coupon.code }}</span>
+                </div>
+
+                <div class="summary-row discount">
+                    <span>میزان تخفیف</span>
+                    <span>
+                        {{ discount_amount|floatformat:0 }} تومان
+                    </span>
+                </div>
+            {% endif %}
+
+            <div class="summary-row">
+                <span>هزینه ارسال</span>
+                <span>رایگان</span>
+            </div>
+
+            <div class="summary-row total">
+                <span>مبلغ نهایی</span>
+                <span>{{ total_price|floatformat:0 }} تومان</span>
+            </div>
+
+            <div class="shipping-note">
+                ✓ ارسال سفارش فعلاً رایگان است.
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

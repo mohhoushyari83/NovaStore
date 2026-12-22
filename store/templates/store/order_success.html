@@ -1,0 +1,442 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}اطلاعات سفارش | نوا استور{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-wrapper {
+        max-width: 850px;
+        margin: 65px auto;
+        padding: 20px;
+        color: #fff;
+        text-align: center;
+    }
+
+    .success-card {
+        background: #19152b;
+        border: 1px solid #30274b;
+        border-radius: 24px;
+        padding: 40px 30px;
+        box-shadow: 0 15px 45px rgba(0,0,0,0.25);
+    }
+
+    .success-icon {
+        width: 90px;
+        height: 90px;
+        margin: 0 auto 25px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 45px;
+        background: rgba(34,197,94,0.12);
+        border: 2px solid #22c55e;
+        color: #4ade80;
+    }
+
+    .success-title {
+        font-size: 26px;
+        font-weight: 900;
+        color: #4ade80;
+        margin-bottom: 15px;
+    }
+
+    .success-description {
+        color: #c9bddc;
+        line-height: 2;
+        font-size: 14px;
+        margin-bottom: 30px;
+    }
+
+    .order-info {
+        background: #100d1d;
+        border: 1px solid #40345f;
+        border-radius: 16px;
+        padding: 22px;
+        margin: 25px 0;
+        text-align: right;
+    }
+
+    .section-heading {
+        color: #c084fc;
+        font-size: 17px;
+        font-weight: 900;
+        margin: 25px 0 12px;
+        text-align: right;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 13px 0;
+        border-bottom: 1px solid #30274b;
+        font-size: 14px;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        color: #b9a9d3;
+        flex-shrink: 0;
+    }
+
+    .info-value {
+        color: #fff;
+        font-weight: 800;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 900;
+    }
+
+    .status-pending {
+        color: #facc15;
+        background: rgba(250,204,21,0.12);
+    }
+
+    .status-confirmed {
+        color: #22d3ee;
+        background: rgba(34,211,238,0.12);
+    }
+
+    .status-processing {
+        color: #c084fc;
+        background: rgba(192,132,252,0.12);
+    }
+
+    .status-shipped {
+        color: #60a5fa;
+        background: rgba(96,165,250,0.12);
+    }
+
+    .status-delivered {
+        color: #4ade80;
+        background: rgba(74,222,128,0.12);
+    }
+
+    .status-cancelled {
+        color: #f87171;
+        background: rgba(248,113,113,0.12);
+    }
+
+    .payment-pending {
+        color: #facc15;
+        background: rgba(250,204,21,0.12);
+    }
+
+    .payment-awaiting {
+        color: #fb923c;
+        background: rgba(251,146,60,0.12);
+    }
+
+    .payment-paid {
+        color: #4ade80;
+        background: rgba(74,222,128,0.12);
+    }
+
+    .payment-failed {
+        color: #f87171;
+        background: rgba(248,113,113,0.12);
+    }
+
+    .product-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 14px 0;
+        border-bottom: 1px solid #30274b;
+        font-size: 13px;
+        text-align: right;
+    }
+
+    .product-name {
+        color: #eee5ff;
+        line-height: 2;
+    }
+
+    .product-price {
+        color: #fff;
+        font-weight: 900;
+        white-space: nowrap;
+    }
+
+    .total-row {
+        border-top: 1px solid #40345f;
+        margin-top: 10px;
+        padding-top: 18px;
+        font-size: 17px;
+        font-weight: 900;
+    }
+
+    .success-actions {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 30px;
+    }
+
+    .success-btn {
+        text-decoration: none;
+        border-radius: 12px;
+        padding: 14px 24px;
+        font-size: 14px;
+        font-weight: 800;
+        transition: 0.2s;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .primary-btn {
+        background: linear-gradient(135deg, #9333ea, #6d28d9);
+        color: #fff;
+    }
+
+    .secondary-btn {
+        background: #29213e;
+        color: #fff;
+        border: 1px solid #40345f;
+    }
+
+    .pdf-btn {
+        background: linear-gradient(135deg, #059669, #047857);
+        color: #fff;
+        box-shadow: 0 5px 18px rgba(5,150,105,0.2);
+    }
+
+    .success-btn:hover {
+        transform: translateY(-3px);
+        filter: brightness(1.12);
+    }
+
+    @media (max-width: 500px) {
+        .success-card {
+            padding: 30px 18px;
+        }
+
+        .success-title {
+            font-size: 21px;
+        }
+
+        .info-row {
+            font-size: 12px;
+        }
+
+        .info-value {
+            max-width: 60%;
+        }
+
+        .success-btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-wrapper">
+
+    <div class="success-card">
+
+        <div class="success-icon">✓</div>
+
+        <h1 class="success-title">
+            سفارش شما با موفقیت ثبت شد!
+        </h1>
+
+        <p class="success-description">
+            از خرید شما از نوا استور سپاسگزاریم.
+            اطلاعات سفارش شما در این صفحه قابل مشاهده است.
+        </p>
+
+        <h3 class="section-heading">📦 اطلاعات سفارش</h3>
+
+        <div class="order-info">
+
+            <div class="info-row">
+                <span class="info-label">شماره سفارش</span>
+                <span class="info-value">{{ order.order_number }}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">تاریخ ثبت</span>
+                <span class="info-value">
+                    {{ order.created_at|date:"Y/m/d - H:i" }}
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">وضعیت سفارش</span>
+                <span class="info-value">
+                    {% if order.status == 'pending' %}
+                        <span class="status-badge status-pending">{{ order.get_status_display }}</span>
+                    {% elif order.status == 'confirmed' %}
+                        <span class="status-badge status-confirmed">{{ order.get_status_display }}</span>
+                    {% elif order.status == 'processing' %}
+                        <span class="status-badge status-processing">{{ order.get_status_display }}</span>
+                    {% elif order.status == 'shipped' %}
+                        <span class="status-badge status-shipped">{{ order.get_status_display }}</span>
+                    {% elif order.status == 'delivered' %}
+                        <span class="status-badge status-delivered">{{ order.get_status_display }}</span>
+                    {% elif order.status == 'cancelled' %}
+                        <span class="status-badge status-cancelled">{{ order.get_status_display }}</span>
+                    {% else %}
+                        <span class="status-badge status-pending">{{ order.get_status_display }}</span>
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">روش پرداخت</span>
+                <span class="info-value">{{ order.get_payment_method_display }}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">وضعیت پرداخت</span>
+                <span class="info-value">
+                    {% if order.payment_status == 'paid' %}
+                        <span class="status-badge payment-paid">{{ order.get_payment_status_display }}</span>
+                    {% elif order.payment_status == 'awaiting' %}
+                        <span class="status-badge payment-awaiting">{{ order.get_payment_status_display }}</span>
+                    {% elif order.payment_status == 'failed' %}
+                        <span class="status-badge payment-failed">{{ order.get_payment_status_display }}</span>
+                    {% else %}
+                        <span class="status-badge payment-pending">{{ order.get_payment_status_display }}</span>
+                    {% endif %}
+                </span>
+            </div>
+
+        </div>
+
+        <h3 class="section-heading">👤 اطلاعات گیرنده</h3>
+
+        <div class="order-info">
+
+            <div class="info-row">
+                <span class="info-label">نام گیرنده</span>
+                <span class="info-value">
+                    {{ order.first_name }} {{ order.last_name }}
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">شماره تماس</span>
+                <span class="info-value">{{ order.phone }}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">کد پستی</span>
+                <span class="info-value">{{ order.postal_code }}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">آدرس</span>
+                <span class="info-value">{{ order.address }}</span>
+            </div>
+
+            {% if order.description %}
+                <div class="info-row">
+                    <span class="info-label">توضیحات</span>
+                    <span class="info-value">{{ order.description }}</span>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <h3 class="section-heading">🛍️ محصولات سفارش</h3>
+
+        <div class="order-info">
+
+            {% for item in order_items %}
+                <div class="product-row">
+                    <div class="product-name">
+                        {{ item.product_name }}
+
+                        {% if item.color_name %}
+                            <br>
+                            رنگ: {{ item.color_name }}
+                        {% endif %}
+
+                        <br>
+                        تعداد: {{ item.quantity }}
+                    </div>
+
+                    <div class="product-price">
+                        {{ item.total_price|floatformat:0 }} تومان
+                    </div>
+                </div>
+            {% empty %}
+                <p>محصولی برای این سفارش ثبت نشده است.</p>
+            {% endfor %}
+
+            <div class="info-row">
+                <span class="info-label">جمع محصولات</span>
+                <span class="info-value">
+                    {{ order.subtotal|floatformat:0 }} تومان
+                </span>
+            </div>
+
+            {% if order.discount_amount %}
+                <div class="info-row">
+                    <span class="info-label">تخفیف</span>
+                    <span class="info-value" style="color:#4ade80;">
+                        {{ order.discount_amount|floatformat:0 }} تومان
+                    </span>
+                </div>
+            {% endif %}
+
+            <div class="info-row">
+                <span class="info-label">هزینه ارسال</span>
+                <span class="info-value">
+                    {{ order.shipping_cost|floatformat:0 }} تومان
+                </span>
+            </div>
+
+            <div class="info-row total-row">
+                <span class="info-label">مبلغ نهایی</span>
+                <span class="info-value">
+                    {{ order.total_price|floatformat:0 }} تومان
+                </span>
+            </div>
+
+        </div>
+
+        <div class="success-actions">
+
+            <a
+                href="{% url 'order_pdf' order.order_number %}"
+                class="success-btn pdf-btn"
+            >
+                📄 دانلود فاکتور PDF
+            </a>
+
+            <a href="{% url 'home' %}" class="success-btn primary-btn">
+                بازگشت به فروشگاه
+            </a>
+
+            <a href="{% url 'cart_detail' %}" class="success-btn secondary-btn">
+                مشاهده سبد خرید
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

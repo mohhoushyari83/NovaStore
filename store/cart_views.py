@@ -1,19 +1,132 @@
 
+from decimal import Decimal, ROUND_HALF_UP
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.utils import timezone
 
-from .models import Product, ProductColor
+from .models import Product, ProductColor, DiscountCode
 from .cart import Cart
+
+
+COUPON_SESSION_KEY = 'discount_code'
+
+
+def check_discount_code(code):
+    """بررسی اعتبار کد تخفیف."""
+    if not code:
+        return None
+
+    try:
+        discount = DiscountCode.objects.get(code__iexact=code.strip())
+    except DiscountCode.DoesNotExist:
+        return None
+
+    now = timezone.now()
+
+    if not discount.is_active:
+        return None
+
+    if discount.start_date and now < discount.start_date:
+        return None
+
+    if discount.end_date and now > discount.end_date:
+        return None
+
+    if discount.max_uses is not None:
+        if discount.used_count >= discount.max_uses:
+            return None
+
+    if not 1 <= discount.discount_percent <= 100:
+        return None
+
+    return discount
 
 
 def cart_detail(request):
     cart = Cart(request)
+    subtotal = Decimal(str(cart.get_total_price()))
+
+    applied_coupon = None
+
+    saved_code = request.session.get(COUPON_SESSION_KEY)
+
+    if saved_code and cart:
+        applied_coupon = check_discount_code(saved_code)
+
+        if applied_coupon is None:
+            request.session.pop(COUPON_SESSION_KEY, None)
+            messages.warning(
+                request,
+                'کد تخفیف قبلی دیگر معتبر نیست و حذف شد.'
+            )
+
+    elif saved_code:
+        request.session.pop(COUPON_SESSION_KEY, None)
+
+    discount_amount = Decimal('0')
+
+    if applied_coupon:
+        discount_amount = (
+            subtotal * Decimal(applied_coupon.discount_percent) / Decimal('100')
+        ).quantize(Decimal('1'), rounding=ROUND_HALF_UP)
+
+    final_total = subtotal - discount_amount
 
     return render(request, 'store/cart.html', {
-        'cart': cart
+        'cart': cart,
+        'subtotal': subtotal,
+        'applied_coupon': applied_coupon,
+        'discount_amount': discount_amount,
+        'final_total': final_total,
     })
+
+
+@login_required(login_url='login')
+@require_POST
+def apply_discount_code(request):
+    cart = Cart(request)
+
+    if not cart:
+        messages.error(request, 'سبد خرید شما خالی است.')
+        return redirect('cart_detail')
+
+    code = request.POST.get('discount_code', '').strip().upper()
+
+    if not code:
+        messages.error(request, 'لطفاً کد تخفیف را وارد کنید.')
+        return redirect('cart_detail')
+
+    discount = check_discount_code(code)
+
+    if discount is None:
+        messages.error(
+            request,
+            'کد تخفیف واردشده نامعتبر، غیرفعال یا منقضی شده است.'
+        )
+        return redirect('cart_detail')
+
+    request.session[COUPON_SESSION_KEY] = discount.code
+
+    messages.success(
+        request,
+        f'کد تخفیف {discount.code} با موفقیت اعمال شد. '
+        f'{discount.discount_percent} درصد تخفیف دریافت کردید.'
+    )
+
+    return redirect('cart_detail')
+
+
+@login_required(login_url='login')
+@require_POST
+def remove_discount_code(request):
+    request.session.pop(COUPON_SESSION_KEY, None)
+
+    messages.success(request, 'کد تخفیف از سبد خرید حذف شد.')
+
+    return redirect('cart_detail')
 
 
 @login_required(login_url='login')
@@ -50,7 +163,6 @@ def cart_add(request, product_id):
         )
         return redirect('product_detail', product_id=product.id)
 
-    # بررسی رنگ انتخاب‌شده
     color = None
     available_colors = product.colors.all()
 
@@ -70,7 +182,6 @@ def cart_add(request, product_id):
             product=product
         )
 
-    # محاسبه تعداد همین محصول در سبد خرید
     already_in_cart = 0
 
     for key, item in cart.cart.items():

@@ -1,4 +1,6 @@
 
+import uuid
+
 from django.db import models
 from django.conf import settings
 
@@ -201,3 +203,299 @@ class Profile(models.Model):
     class Meta:
         verbose_name = 'پروفایل کاربر'
         verbose_name_plural = 'پروفایل کاربران'
+
+
+class Review(models.Model):
+    RATING_CHOICES = [
+        (1, '۱ ستاره'),
+        (2, '۲ ستاره'),
+        (3, '۳ ستاره'),
+        (4, '۴ ستاره'),
+        (5, '۵ ستاره'),
+    ]
+
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name='reviews',
+        verbose_name='محصول'
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='product_reviews',
+        verbose_name='کاربر'
+    )
+    rating = models.PositiveSmallIntegerField(
+        choices=RATING_CHOICES,
+        default=5,
+        verbose_name='امتیاز'
+    )
+    comment = models.TextField(
+        max_length=1500,
+        verbose_name='متن نظر'
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='تاریخ ثبت'
+    )
+
+    def __str__(self):
+        return f'نظر {self.user} برای {self.product.name}'
+
+    class Meta:
+        verbose_name = 'نظر محصول'
+        verbose_name_plural = 'نظرات محصولات'
+        ordering = ['-created_at']
+
+
+class DiscountCode(models.Model):
+    code = models.CharField(
+        max_length=50,
+        unique=True,
+        verbose_name='کد تخفیف'
+    )
+    discount_percent = models.PositiveSmallIntegerField(
+        verbose_name='درصد تخفیف'
+    )
+    is_active = models.BooleanField(
+        default=True,
+        verbose_name='فعال'
+    )
+    start_date = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='تاریخ شروع اعتبار'
+    )
+    end_date = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='تاریخ پایان اعتبار'
+    )
+    max_uses = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name='حداکثر تعداد استفاده'
+    )
+    used_count = models.PositiveIntegerField(
+        default=0,
+        verbose_name='تعداد استفاده‌شده'
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='تاریخ ایجاد'
+    )
+
+    def save(self, *args, **kwargs):
+        self.code = self.code.strip().upper()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f'{self.code} - {self.discount_percent}%'
+
+    class Meta:
+        verbose_name = 'کد تخفیف'
+        verbose_name_plural = 'کدهای تخفیف'
+        ordering = ['-created_at']
+
+
+class Order(models.Model):
+
+    STATUS_CHOICES = [
+        ('pending', 'در انتظار بررسی'),
+        ('confirmed', 'تأیید شده'),
+        ('processing', 'در حال آماده‌سازی'),
+        ('shipped', 'ارسال شده'),
+        ('delivered', 'تحویل داده شده'),
+        ('cancelled', 'لغو شده'),
+    ]
+
+    PAYMENT_METHOD_CHOICES = [
+        ('cod', 'پرداخت در محل'),
+        ('online', 'پرداخت غیرحضوری'),
+    ]
+
+    PAYMENT_STATUS_CHOICES = [
+        ('pending', 'پرداخت نشده'),
+        ('awaiting', 'در انتظار پرداخت'),
+        ('paid', 'پرداخت شده'),
+        ('failed', 'پرداخت ناموفق'),
+    ]
+
+    order_number = models.CharField(
+        max_length=20,
+        unique=True,
+        blank=True,
+        verbose_name='شماره سفارش'
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='orders',
+        verbose_name='خریدار'
+    )
+
+    first_name = models.CharField(
+        max_length=100,
+        verbose_name='نام گیرنده'
+    )
+
+    last_name = models.CharField(
+        max_length=100,
+        verbose_name='نام خانوادگی گیرنده'
+    )
+
+    phone = models.CharField(
+        max_length=20,
+        verbose_name='شماره موبایل'
+    )
+
+    postal_code = models.CharField(
+        max_length=20,
+        verbose_name='کد پستی'
+    )
+
+    address = models.TextField(
+        verbose_name='آدرس کامل'
+    )
+
+    description = models.TextField(
+        blank=True,
+        verbose_name='توضیحات سفارش'
+    )
+
+    payment_method = models.CharField(
+        max_length=20,
+        choices=PAYMENT_METHOD_CHOICES,
+        default='cod',
+        verbose_name='روش پرداخت'
+    )
+
+    subtotal = models.PositiveBigIntegerField(
+        default=0,
+        verbose_name='جمع قیمت محصولات'
+    )
+
+    discount_code = models.ForeignKey(
+        DiscountCode,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='orders',
+        verbose_name='کد تخفیف'
+    )
+
+    discount_code_text = models.CharField(
+        max_length=50,
+        blank=True,
+        verbose_name='کد تخفیف ثبت‌شده'
+    )
+
+    discount_percent = models.PositiveSmallIntegerField(
+        default=0,
+        verbose_name='درصد تخفیف سفارش'
+    )
+
+    discount_amount = models.PositiveBigIntegerField(
+        default=0,
+        verbose_name='مبلغ تخفیف'
+    )
+
+    shipping_cost = models.PositiveBigIntegerField(
+        default=0,
+        verbose_name='هزینه ارسال'
+    )
+
+    total_price = models.PositiveBigIntegerField(
+        default=0,
+        verbose_name='مبلغ نهایی سفارش'
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='pending',
+        verbose_name='وضعیت سفارش'
+    )
+
+    payment_status = models.CharField(
+        max_length=20,
+        choices=PAYMENT_STATUS_CHOICES,
+        default='pending',
+        verbose_name='وضعیت پرداخت'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='تاریخ ثبت سفارش'
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        verbose_name='آخرین تغییر'
+    )
+
+    def save(self, *args, **kwargs):
+        if not self.order_number:
+            self.order_number = uuid.uuid4().hex[:12].upper()
+
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f'سفارش {self.order_number} - {self.user}'
+
+    class Meta:
+        verbose_name = 'سفارش'
+        verbose_name_plural = 'سفارش‌ها'
+        ordering = ['-created_at']
+
+
+class OrderItem(models.Model):
+
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name='items',
+        verbose_name='سفارش'
+    )
+
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='order_items',
+        verbose_name='محصول'
+    )
+
+    product_name = models.CharField(
+        max_length=200,
+        verbose_name='نام محصول هنگام خرید'
+    )
+
+    color_name = models.CharField(
+        max_length=100,
+        blank=True,
+        verbose_name='رنگ انتخاب‌شده'
+    )
+
+    price = models.PositiveBigIntegerField(
+        verbose_name='قیمت واحد هنگام خرید'
+    )
+
+    quantity = models.PositiveIntegerField(
+        default=1,
+        verbose_name='تعداد'
+    )
+
+    total_price = models.PositiveBigIntegerField(
+        verbose_name='مجموع قیمت'
+    )
+
+    def __str__(self):
+        return f'{self.product_name} - سفارش {self.order.order_number}'
+
+    class Meta:
+        verbose_name = 'محصول سفارش'
+        verbose_name_plural = 'محصولات سفارش'

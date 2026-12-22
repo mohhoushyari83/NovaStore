@@ -7,6 +7,10 @@ from .models import (
     ProductImage,
     ProductSpecification,
     Favorite,
+    Review,
+    DiscountCode,
+    Order,
+    OrderItem,
 )
 
 
@@ -89,3 +93,154 @@ class FavoriteAdmin(admin.ModelAdmin):
     list_filter = ('created_at',)
     search_fields = ('user__username', 'product__name')
     readonly_fields = ('created_at',)
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ('product', 'user', 'rating', 'created_at')
+    list_filter = ('rating', 'created_at')
+    search_fields = ('product__name', 'user__username', 'comment')
+    readonly_fields = ('created_at',)
+
+
+@admin.register(DiscountCode)
+class DiscountCodeAdmin(admin.ModelAdmin):
+    list_display = (
+        'code',
+        'discount_percent',
+        'is_active',
+        'start_date',
+        'end_date',
+        'used_count',
+        'max_uses',
+    )
+
+    list_filter = ('is_active', 'created_at')
+    search_fields = ('code',)
+    list_editable = ('is_active',)
+    readonly_fields = ('used_count', 'created_at')
+
+    fieldsets = (
+        ('اطلاعات کد تخفیف', {
+            'fields': ('code', 'discount_percent', 'is_active')
+        }),
+        ('محدودیت اعتبار', {
+            'fields': ('start_date', 'end_date', 'max_uses')
+        }),
+        ('آمار استفاده', {
+            'fields': ('used_count', 'created_at')
+        }),
+    )
+
+
+class OrderItemInline(admin.TabularInline):
+    model = OrderItem
+    extra = 0
+    can_delete = False
+
+    fields = (
+        'product_name',
+        'color_name',
+        'price',
+        'quantity',
+        'total_price',
+    )
+
+    readonly_fields = (
+        'product_name',
+        'color_name',
+        'price',
+        'quantity',
+        'total_price',
+    )
+
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'order_number',
+        'customer_name',
+        'phone',
+        'total_price',
+        'status',
+        'payment_status',
+        'created_at',
+    )
+
+    list_filter = (
+        'status',
+        'payment_status',
+        'created_at',
+    )
+
+    search_fields = (
+        'order_number',
+        'first_name',
+        'last_name',
+        'phone',
+        'user__username',
+    )
+
+    readonly_fields = (
+        'order_number',
+        'user',
+        'subtotal',
+        'discount_code',
+        'discount_code_text',
+        'discount_percent',
+        'discount_amount',
+        'shipping_cost',
+        'total_price',
+        'created_at',
+        'updated_at',
+    )
+
+    list_per_page = 25
+
+    inlines = [OrderItemInline]
+
+    fieldsets = (
+        ('اطلاعات سفارش', {
+            'fields': (
+                'order_number',
+                'user',
+                'created_at',
+                'updated_at',
+            )
+        }),
+
+        ('اطلاعات گیرنده', {
+            'fields': (
+                'first_name',
+                'last_name',
+                'phone',
+                'postal_code',
+                'address',
+                'description',
+            )
+        }),
+
+        ('اطلاعات مالی', {
+            'fields': (
+                'subtotal',
+                'discount_code',
+                'discount_code_text',
+                'discount_percent',
+                'discount_amount',
+                'shipping_cost',
+                'total_price',
+            )
+        }),
+
+        ('وضعیت سفارش', {
+            'fields': (
+                'status',
+                'payment_status',
+            )
+        }),
+    )
+
+    @admin.display(description='نام گیرنده')
+    def customer_name(self, obj):
+        return f'{obj.first_name} {obj.last_name}'
