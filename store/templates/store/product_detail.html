@@ -557,6 +557,74 @@
     overflow-wrap: anywhere;
 }
 
+/* دکمه‌های لایک و دیسلایک */
+.review-votes {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+.vote-form {
+    margin: 0;
+}
+
+.vote-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 85px;
+    padding: 8px 13px;
+    border-radius: 10px;
+    background: #222238;
+    border: 1px solid #454563;
+    color: #b7b7c9;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .25s ease;
+}
+
+.vote-button span {
+    font-weight: 800;
+}
+
+.like-button:hover,
+.like-button.active {
+    color: #4ade80;
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, .13);
+}
+
+.dislike-button:hover,
+.dislike-button.active {
+    color: #f87171;
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, .13);
+}
+
+.vote-button:active {
+    transform: scale(.96);
+}
+
+.vote-login-message {
+    color: #a1a1b5;
+    font-size: 12px;
+    margin-top: 13px;
+}
+
+.vote-login-message a {
+    color: #c4b5fd;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.vote-login-message a:hover {
+    color: #a78bfa;
+}
+
 .empty-reviews {
     color: #9999b0;
     text-align: center;
@@ -978,8 +1046,93 @@
                     </div>
 
                     <div class="review-comment">
-                        {{ review.comment }}
-                    </div>
+    {{ review.comment }}
+</div>
+
+<!-- لایک و دیسلایک نظر -->
+{% if True %}
+
+    {% if user.is_authenticated %}
+
+        <div class="review-votes">
+
+            <!-- دکمه لایک -->
+            <form method="post"
+                  action="{% url 'vote_review' review.id %}"
+                  class="vote-form">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="vote" value="like">
+
+                <button type="submit"
+                        class="vote-button like-button {% if review.user_vote == 'like' %}active{% endif %}">
+
+                    👍
+                    <span>{{ review.like_count }}</span>
+
+                </button>
+
+            </form>
+
+            <!-- دکمه دیسلایک -->
+            <form method="post"
+                  action="{% url 'vote_review' review.id %}"
+                  class="vote-form">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="vote" value="dislike">
+
+                <button type="submit"
+                        class="vote-button dislike-button {% if review.user_vote == 'dislike' %}active{% endif %}">
+
+                    👎
+                    <span>{{ review.dislike_count }}</span>
+
+                </button>
+
+            </form>
+
+        </div>
+
+    {% else %}
+
+        <div class="vote-login-message">
+            برای ثبت لایک یا دیسلایک
+            <a href="{% url 'login' %}?next={{ request.path }}">
+                وارد حساب کاربری
+            </a>
+            شوید.
+        </div>
+
+    {% endif %}
+
+{% else %}
+
+    <div class="review-votes">
+
+        <button type="button"
+                class="vote-button like-button"
+                disabled>
+            👍
+            <span>{{ review.like_count }}</span>
+        </button>
+
+        <button type="button"
+                class="vote-button dislike-button"
+                disabled>
+            👎
+            <span>{{ review.dislike_count }}</span>
+        </button>
+
+        <span class="vote-login-message">
+            آمار رأی‌های نظر شما
+        </span>
+
+    </div>
+
+{% endif %}
 
                 </article>
             {% empty %}

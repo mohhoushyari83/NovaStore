@@ -21,6 +21,12 @@ urlpatterns = [
     path('product/<int:product_id>/', views.product_detail, name='product_detail'),
     path('product/<int:product_id>/review/', views.add_review, name='add_review'),
 
+    path(
+        'review/<int:review_id>/vote/',
+        views.vote_review,
+        name='vote_review'
+    ),
+
     path('signup/', account_views.signup, name='signup'),
 
     path(

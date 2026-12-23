@@ -678,3 +678,54 @@ class SupportMessage(models.Model):
         verbose_name_plural = 'پیام‌های پشتیبانی'
         ordering = ['created_at']
 
+
+class ReviewVote(models.Model):
+
+    VOTE_CHOICES = [
+        ('like', 'لایک'),
+        ('dislike', 'دیسلایک'),
+    ]
+
+    review = models.ForeignKey(
+        Review,
+        on_delete=models.CASCADE,
+        related_name='votes',
+        verbose_name='نظر'
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='review_votes',
+        verbose_name='کاربر'
+    )
+
+    vote = models.CharField(
+        max_length=10,
+        choices=VOTE_CHOICES,
+        verbose_name='نوع رأی'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='تاریخ ثبت رأی'
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        verbose_name='آخرین تغییر رأی'
+    )
+
+    def __str__(self):
+        return f'{self.user} - {self.get_vote_display()} - {self.review}'
+
+    class Meta:
+        verbose_name = 'رأی نظر'
+        verbose_name_plural = 'رأی‌های نظرات'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['review', 'user'],
+                name='unique_user_review_vote'
+            )
+        ]
+

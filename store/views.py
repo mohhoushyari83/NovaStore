@@ -1,10 +1,11 @@
 
 from django.shortcuts import render, get_object_or_404, redirect
-from django.db.models import Q
+from django.db.models import Q, Count
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 
-from .models import Product, Category, Favorite, Review
+from .models import Product, Category, Favorite, Review, ReviewVote
 
 
 def home(request):
@@ -56,7 +57,30 @@ def product_detail(request, product_id):
         is_active=True
     )
 
-    reviews = product.reviews.select_related('user').all()
+    reviews = product.reviews.select_related('user').annotate(
+        like_count=Count(
+            'votes',
+            filter=Q(votes__vote='like')
+        ),
+        dislike_count=Count(
+            'votes',
+            filter=Q(votes__vote='dislike')
+        )
+    )
+
+    user_votes = {}
+
+    if request.user.is_authenticated:
+        user_votes = {
+            vote.review_id: vote.vote
+            for vote in ReviewVote.objects.filter(
+                user=request.user,
+                review__product=product
+            )
+        }
+
+    for review in reviews:
+        review.user_vote = user_votes.get(review.id)
 
     context = {
         'product': product,
@@ -107,3 +131,36 @@ def add_review(request, product_id):
 
     messages.success(request, 'نظر شما با موفقیت ثبت شد.')
     return redirect('product_detail', product_id=product.id)
+
+
+@login_required
+@require_POST
+def vote_review(request, review_id):
+    review = get_object_or_404(
+        Review.objects.select_related('product'),
+        id=review_id
+    )
+
+    vote_value = request.POST.get('vote')
+
+    if vote_value not in ('like', 'dislike'):
+        messages.error(request, 'رأی انتخاب‌شده معتبر نیست.')
+        return redirect(
+            'product_detail',
+            product_id=review.product_id
+        )
+
+
+
+    ReviewVote.objects.update_or_create(
+        review=review,
+        user=request.user,
+        defaults={
+            'vote': vote_value
+        }
+    )
+
+    return redirect(
+        'product_detail',
+        product_id=review.product_id
+    )
