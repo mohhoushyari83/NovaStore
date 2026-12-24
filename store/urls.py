@@ -1,4 +1,3 @@
-
 from django.urls import path
 from django.contrib.auth import views as auth_views
 
@@ -12,11 +11,14 @@ from . import (
     notification_views,
     support_views,
     customer_order_views,
+    contact_views,
 )
 
 
 urlpatterns = [
     path('', views.home, name='home'),
+
+    path('contact/', contact_views.contact, name='contact'),
 
     path('product/<int:product_id>/', views.product_detail, name='product_detail'),
     path('product/<int:product_id>/review/', views.add_review, name='add_review'),
