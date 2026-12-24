@@ -141,7 +141,21 @@
     font-size: 13px;
     white-space: pre-line;
 }
+/* نشان تخفیف در صفحه جزئیات محصول */
 
+.detail-discount-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 14px;
+    margin-right: 8px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, .25);
+}
 .price-area {
     background: #222238;
     border: 1px solid rgba(167,139,250,.12);
@@ -821,18 +835,29 @@
             </div>
 
             <div class="price-area">
-                {% if product.discount_price %}
-                    <span class="old-price">
-                        {{ product.price|floatformat:0 }} تومان
-                    </span>
-                    <div class="current-price">
-                        {{ product.discount_price|floatformat:0 }} تومان
-                    </div>
-                {% else %}
-                    <div class="normal-price">
-                        {{ product.price|floatformat:0 }} تومان
-                    </div>
-                {% endif %}
+                {% if product.discount_percentage > 0 %}
+    <div class="price-area">
+
+        <span class="old-price">
+            {{ product.price|floatformat:0 }} تومان
+        </span>
+
+        <div class="current-price">
+            {{ product.discount_price|floatformat:0 }} تومان
+
+            <span class="detail-discount-badge">
+                {{ product.discount_percentage }}٪ تخفیف
+            </span>
+        </div>
+
+    </div>
+{% else %}
+    <div class="price-area">
+        <div class="normal-price">
+            {{ product.price|floatformat:0 }} تومان
+        </div>
+    </div>
+{% endif %}
             </div>
 
             {% if product.stock > 0 %}

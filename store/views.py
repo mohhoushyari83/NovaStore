@@ -8,6 +8,27 @@ from django.views.decorators.http import require_POST
 from .models import Product, Category, Favorite, Review, ReviewVote
 
 
+def calculate_discount(product):
+    """
+    محاسبه درصد تخفیف محصول بدون تغییر دیتابیس
+    """
+    if (
+        product.discount_price
+        and product.price
+        and product.price > 0
+        and product.discount_price < product.price
+    ):
+        product.discount_percentage = round(
+            (product.price - product.discount_price)
+            * 100
+            / product.price
+        )
+    else:
+        product.discount_percentage = 0
+
+    return product
+
+
 def home(request):
     products = Product.objects.filter(is_active=True)
     categories = Category.objects.all()
@@ -29,6 +50,10 @@ def home(request):
             Q(name__icontains=search_query) |
             Q(description__icontains=search_query)
         )
+
+    # محاسبه درصد تخفیف محصولات
+    for product in products:
+        calculate_discount(product)
 
     favorite_ids = []
 
@@ -56,6 +81,9 @@ def product_detail(request, product_id):
         id=product_id,
         is_active=True
     )
+
+    # محاسبه درصد تخفیف محصول
+    calculate_discount(product)
 
     reviews = product.reviews.select_related('user').annotate(
         like_count=Count(
@@ -149,8 +177,6 @@ def vote_review(request, review_id):
             'product_detail',
             product_id=review.product_id
         )
-
-
 
     ReviewVote.objects.update_or_create(
         review=review,

@@ -128,7 +128,25 @@
         color: white;
         font-size: 12px;
     }
+    /* نشان درصد تخفیف */
 
+.discount-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, .35);
+    pointer-events: none;
+}
     .empty-products {
         grid-column: 1 / -1;
         text-align: center;
@@ -833,16 +851,15 @@
 
             {% for product in products %}
 
-                <div class="product-card">
+    <div class="product-card">
 
-                    {% if product.discount_price and product.discount_price < product.price %}
-                        <span class="discount-badge">
-                            تخفیف ویژه
-                        </span>
-                    {% endif %}
+        {% if product.discount_percentage > 0 %}
+            <span class="discount-badge">
+                {{ product.discount_percentage }}٪ تخفیف
+            </span>
+        {% endif %}
 
-
-                    <!-- دکمه علاقه‌مندی -->
+        <!-- دکمه علاقه‌مندی -->
 
                     {% if user.is_authenticated %}
                         <form
