@@ -4,8 +4,16 @@ from django.db.models import Q, Count
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
+from django import forms
 
-from .models import Product, Category, Favorite, Review, ReviewVote
+from .models import (
+    Product,
+    Category,
+    Favorite,
+    Review,
+    ReviewVote,
+    ReviewImage,
+)
 
 
 def calculate_discount(product):
@@ -51,7 +59,6 @@ def home(request):
             Q(description__icontains=search_query)
         )
 
-    # محاسبه درصد تخفیف محصولات
     for product in products:
         calculate_discount(product)
 
@@ -82,10 +89,14 @@ def product_detail(request, product_id):
         is_active=True
     )
 
-    # محاسبه درصد تخفیف محصول
     calculate_discount(product)
 
-    reviews = product.reviews.select_related('user').annotate(
+    reviews = product.reviews.select_related(
+        'user',
+        'user__profile'
+    ).prefetch_related(
+        'images'
+    ).annotate(
         like_count=Count(
             'votes',
             filter=Q(votes__vote='like')
@@ -132,13 +143,17 @@ def add_review(request, product_id):
 
     comment = request.POST.get('comment', '').strip()
     rating = request.POST.get('rating', '5')
+    uploaded_images = request.FILES.getlist('images')
 
     if not comment:
         messages.error(request, 'لطفاً متن نظر خود را وارد کنید.')
         return redirect('product_detail', product_id=product.id)
 
     if len(comment) > 1500:
-        messages.error(request, 'متن نظر نباید بیشتر از ۱۵۰۰ کاراکتر باشد.')
+        messages.error(
+            request,
+            'متن نظر نباید بیشتر از ۱۵۰۰ کاراکتر باشد.'
+        )
         return redirect('product_detail', product_id=product.id)
 
     try:
@@ -150,14 +165,48 @@ def add_review(request, product_id):
         messages.error(request, 'امتیاز انتخاب‌شده معتبر نیست.')
         return redirect('product_detail', product_id=product.id)
 
-    Review.objects.create(
+    if len(uploaded_images) > 3:
+        messages.error(
+            request,
+            'حداکثر می‌توانید ۳ عکس برای هر نظر ارسال کنید.'
+        )
+        return redirect('product_detail', product_id=product.id)
+
+    image_validator = forms.ImageField()
+
+    for uploaded_image in uploaded_images:
+
+        if uploaded_image.size > 5 * 1024 * 1024:
+            messages.error(
+                request,
+                'حجم هر عکس نباید بیشتر از ۵ مگابایت باشد.'
+            )
+            return redirect('product_detail', product_id=product.id)
+
+        try:
+            image_validator.clean(uploaded_image)
+        except forms.ValidationError:
+            messages.error(
+                request,
+                'یکی از فایل‌های انتخاب‌شده تصویر معتبر نیست.'
+            )
+            return redirect('product_detail', product_id=product.id)
+
+    review = Review.objects.create(
         product=product,
         user=request.user,
         rating=rating,
         comment=comment
     )
 
+    for uploaded_image in uploaded_images:
+        ReviewImage.objects.create(
+            review=review,
+            image=uploaded_image
+        )
+
     messages.success(request, 'نظر شما با موفقیت ثبت شد.')
+
     return redirect('product_detail', product_id=product.id)
 
 

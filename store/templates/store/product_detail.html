@@ -141,7 +141,6 @@
     font-size: 13px;
     white-space: pre-line;
 }
-/* نشان تخفیف در صفحه جزئیات محصول */
 
 .detail-discount-badge {
     display: inline-flex;
@@ -156,6 +155,7 @@
     font-weight: 800;
     box-shadow: 0 4px 12px rgba(220, 38, 38, .25);
 }
+
 .price-area {
     background: #222238;
     border: 1px solid rgba(167,139,250,.12);
@@ -571,7 +571,130 @@
     overflow-wrap: anywhere;
 }
 
-/* دکمه‌های لایک و دیسلایک */
+/* عکس پروفایل کاربران */
+.review-user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.review-avatar,
+.review-avatar-fallback {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 50%;
+}
+
+.review-avatar {
+    object-fit: cover;
+    border: 2px solid #a78bfa;
+    background: #222238;
+}
+
+.review-avatar-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #8b5cf6, #4c1d95);
+    color: white;
+    font-weight: 900;
+    font-size: 17px;
+}
+
+.review-user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+/* انتخاب تصاویر نظر */
+.review-images-upload {
+    margin-top: 15px;
+}
+
+.review-images-upload label {
+    display: block;
+    color: #ddd6fe;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.review-file-input {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 1px dashed #7c3aed;
+    border-radius: 11px;
+    background: #17172a;
+    color: #c4b5fd;
+    font-family: inherit;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+.review-upload-hint {
+    color: #9999b0;
+    font-size: 11px;
+    margin-top: 7px;
+    line-height: 1.8;
+}
+
+.review-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.review-preview-item {
+    width: 85px;
+    height: 85px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #555070;
+    background: #17172a;
+}
+
+.review-preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* تصاویر ارسال‌شده همراه نظر */
+.review-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 13px;
+}
+
+.review-image-button {
+    width: 105px;
+    height: 105px;
+    padding: 0;
+    border: 1px solid #454563;
+    border-radius: 11px;
+    overflow: hidden;
+    background: #222238;
+    cursor: zoom-in;
+    transition: .25s;
+}
+
+.review-image-button:hover {
+    border-color: #a78bfa;
+    transform: translateY(-2px);
+}
+
+.review-image-button img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* لایک و دیسلایک */
 .review-votes {
     display: flex;
     align-items: center;
@@ -740,9 +863,20 @@
     .review-submit {
         width: 100%;
     }
+
+    .review-image-button {
+        width: 85px;
+        height: 85px;
+    }
+
+    .review-preview-item {
+        width: 70px;
+        height: 70px;
+    }
 }
 </style>
 {% endblock %}
+
 
 {% block content %}
 
@@ -764,6 +898,7 @@
 
     <div class="detail-card">
 
+        <!-- گالری تصاویر محصول -->
         <section class="gallery-section">
 
             <div class="detail-image-wrapper">
@@ -772,12 +907,14 @@
                     <button type="button"
                             class="main-image-button"
                             id="mainImageButton">
+
                         <img
                             src="{{ product.image.url }}"
                             alt="{{ product.name }}"
                             class="detail-image"
                             id="mainProductImage"
                         >
+
                     </button>
                 {% else %}
                     <div style="color:#aaa;">
@@ -800,7 +937,10 @@
                         <button type="button"
                                 class="gallery-thumb active"
                                 data-image="{{ product.image.url }}">
-                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+
+                            <img src="{{ product.image.url }}"
+                                 alt="{{ product.name }}">
+
                         </button>
                     {% endif %}
 
@@ -809,10 +949,12 @@
                             <button type="button"
                                     class="gallery-thumb"
                                     data-image="{{ item.image.url }}">
+
                                 <img
                                     src="{{ item.image.url }}"
                                     alt="{{ item.alt_text|default:product.name }}"
                                 >
+
                             </button>
                         {% endif %}
                     {% endfor %}
@@ -822,6 +964,8 @@
 
         </section>
 
+
+        <!-- اطلاعات محصول -->
         <section class="detail-info">
 
             <div class="detail-label">
@@ -834,30 +978,31 @@
                 {{ product.description }}
             </div>
 
+            <!-- قیمت و تخفیف -->
             <div class="price-area">
+
                 {% if product.discount_percentage > 0 %}
-    <div class="price-area">
 
-        <span class="old-price">
-            {{ product.price|floatformat:0 }} تومان
-        </span>
+                    <span class="old-price">
+                        {{ product.price|floatformat:0 }} تومان
+                    </span>
 
-        <div class="current-price">
-            {{ product.discount_price|floatformat:0 }} تومان
+                    <div class="current-price">
+                        {{ product.discount_price|floatformat:0 }} تومان
 
-            <span class="detail-discount-badge">
-                {{ product.discount_percentage }}٪ تخفیف
-            </span>
-        </div>
+                        <span class="detail-discount-badge">
+                            {{ product.discount_percentage }}٪ تخفیف
+                        </span>
+                    </div>
 
-    </div>
-{% else %}
-    <div class="price-area">
-        <div class="normal-price">
-            {{ product.price|floatformat:0 }} تومان
-        </div>
-    </div>
-{% endif %}
+                {% else %}
+
+                    <div class="normal-price">
+                        {{ product.price|floatformat:0 }} تومان
+                    </div>
+
+                {% endif %}
+
             </div>
 
             {% if product.stock > 0 %}
@@ -870,18 +1015,25 @@
                 </div>
             {% endif %}
 
+
+            <!-- انتخاب رنگ -->
             {% if product.colors.all %}
                 <div class="color-section">
+
                     <div class="color-heading">
                         <h3>رنگ محصول</h3>
-                        <span class="selected-color-name" id="selectedColorName">
+
+                        <span class="selected-color-name"
+                              id="selectedColorName">
                             انتخاب رنگ
                         </span>
                     </div>
 
                     <div class="color-options">
+
                         {% for color in product.colors.all %}
                             <label class="color-option">
+
                                 <input
                                     type="radio"
                                     name="color_id"
@@ -889,43 +1041,56 @@
                                     data-color-name="{{ color.name }}"
                                     {% if forloop.first %}checked{% endif %}
                                 >
+
                                 <span class="color-circle"
                                       style="background:{{ color.hex_code }};">
                                 </span>
+
                                 <span class="color-option-title">
                                     {{ color.name }}
                                 </span>
+
                             </label>
                         {% endfor %}
+
                     </div>
                 </div>
             {% endif %}
 
+
+            <!-- مشخصات فنی -->
             {% if product.specifications.all %}
                 <section class="specifications-section">
+
                     <h2 class="specifications-title">
                         ⚙ مشخصات فنی محصول
                     </h2>
 
                     <div class="specifications-list">
+
                         {% for specification in product.specifications.all %}
                             <div class="specification-row">
+
                                 <span class="specification-name">
                                     {{ specification.name }}
                                 </span>
+
                                 <span class="specification-value">
                                     {{ specification.value }}
                                 </span>
+
                             </div>
                         {% endfor %}
+
                     </div>
                 </section>
             {% endif %}
 
+
+            <!-- افزودن به سبد خرید -->
             {% if product.stock > 0 %}
-                <form method="post"
-                      action="{% url 'cart_add' product.id %}"
-                      id="addToCartForm">
+
+                <form method="post" id="addToCartForm">
 
                     {% csrf_token %}
 
@@ -939,7 +1104,10 @@
                     {% endif %}
 
                     <div class="quantity-section">
-                        <label for="quantity">تعداد موردنظر</label>
+
+                        <label for="quantity">
+                            تعداد موردنظر
+                        </label>
 
                         <input
                             type="number"
@@ -952,7 +1120,10 @@
                             required
                         >
 
-                        <div class="quantity-warning" id="quantityWarning"></div>
+                        <div class="quantity-warning"
+                             id="quantityWarning">
+                        </div>
+
                     </div>
 
                     <button type="submit"
@@ -960,23 +1131,32 @@
                             id="addToCartButton">
                         🛒 افزودن به سبد خرید
                     </button>
+
                 </form>
+
             {% else %}
-                <button type="button" class="detail-button" disabled>
+
+                <button type="button"
+                        class="detail-button"
+                        disabled>
                     محصول ناموجود است
                 </button>
+
             {% endif %}
 
         </section>
 
     </div>
 
+
     <!-- بخش نظرات -->
     <section class="reviews-section" id="reviews">
 
         <div class="reviews-header">
+
             <div>
                 <h2>⭐ نظرات کاربران</h2>
+
                 <div class="review-count">
                     {{ review_count }} نظر برای این محصول
                 </div>
@@ -984,38 +1164,58 @@
 
             {% if review_count %}
                 <div class="review-summary">
+
                     <span class="average-rating">
                         {{ reviews|length }}
                     </span>
+
                     <span style="color:#aaa;font-size:12px;">
                         تعداد نظرات
                     </span>
+
                 </div>
             {% endif %}
+
         </div>
 
+
+        <!-- فرم ثبت نظر -->
         {% if user.is_authenticated %}
+
             <div class="review-form-card">
+
                 <h3>نظر شما درباره این محصول چیست؟</h3>
 
                 <form method="post"
-                      action="{% url 'add_review' product.id %}">
+                      action="{% url 'add_review' product.id %}"
+                      enctype="multipart/form-data"
+                      id="reviewForm">
 
                     {% csrf_token %}
 
                     <div class="rating-select">
-                        <label for="rating">امتیاز شما</label>
 
-                        <select name="rating" id="rating" required>
+                        <label for="rating">
+                            امتیاز شما
+                        </label>
+
+                        <select name="rating"
+                                id="rating"
+                                required>
+
                             <option value="5">⭐⭐⭐⭐⭐ عالی</option>
                             <option value="4">⭐⭐⭐⭐ خوب</option>
                             <option value="3">⭐⭐⭐ متوسط</option>
                             <option value="2">⭐⭐ ضعیف</option>
                             <option value="1">⭐ خیلی ضعیف</option>
+
                         </select>
+
                     </div>
 
-                    <label for="comment">متن نظر</label>
+                    <label for="comment">
+                        متن نظر
+                    </label>
 
                     <textarea
                         name="comment"
@@ -1026,145 +1226,229 @@
                         required
                     ></textarea>
 
+
+                    <!-- انتخاب تصاویر نظر -->
+                    <div class="review-images-upload">
+
+                        <label for="reviewImages">
+                            📷 تصاویر محصول (اختیاری)
+                        </label>
+
+                        <input
+                            type="file"
+                            name="images"
+                            id="reviewImages"
+                            class="review-file-input"
+                            accept="image/*"
+                            multiple
+                        >
+
+                        <div class="review-upload-hint">
+                            حداکثر ۳ تصویر، هر تصویر تا ۵ مگابایت
+                        </div>
+
+                        <div class="review-preview"
+                             id="reviewPreview">
+                        </div>
+
+                    </div>
+
                     <button type="submit"
                             class="detail-button review-submit">
                         ✨ ثبت نظر
                     </button>
 
                 </form>
+
             </div>
+
         {% else %}
+
             <div class="login-review-message">
+
                 برای ثبت نظر ابتدا
+
                 <a href="{% url 'login' %}?next={{ request.path }}">
                     وارد حساب کاربری
                 </a>
+
                 خودت شو.
+
             </div>
+
         {% endif %}
 
+
+        <!-- فهرست نظرات -->
         <div class="reviews-list">
 
             {% for review in reviews %}
+
                 <article class="review-item">
 
-                    <div class="review-top">
-                        <div>
+                    <!-- اطلاعات کاربر و عکس پروفایل -->
+                    <div class="review-user-info">
+
+                        {% if review.user.profile.image %}
+
+                            <img
+                                src="{{ review.user.profile.image.url }}"
+                                alt="تصویر پروفایل {{ review.user.username }}"
+                                class="review-avatar"
+                            >
+
+                        {% else %}
+
+                            <div class="review-avatar-fallback">
+                                {{ review.user.username|first|upper }}
+                            </div>
+
+                        {% endif %}
+
+                        <div class="review-user-details">
+
                             <div class="review-user">
-                                👤 {{ review.user.username }}
+                                {{ review.user.get_full_name|default:review.user.username }}
                             </div>
 
                             <div class="stars">
+
                                 {% for star in "12345" %}
+
                                     {% if forloop.counter <= review.rating %}
                                         ★
                                     {% else %}
                                         ☆
                                     {% endif %}
+
                                 {% endfor %}
+
                             </div>
+
                         </div>
 
-                        <div class="review-date">
-                            {{ review.created_at|date:"Y/m/d - H:i" }}
-                        </div>
                     </div>
 
+
+                    <!-- متن نظر -->
                     <div class="review-comment">
-    {{ review.comment }}
-</div>
+                        {{ review.comment }}
+                    </div>
 
-<!-- لایک و دیسلایک نظر -->
-{% if True %}
 
-    {% if user.is_authenticated %}
+                    <!-- تصاویر ارسالی کاربر -->
+                    {% if review.images.all %}
 
-        <div class="review-votes">
+                        <div class="review-images">
 
-            <!-- دکمه لایک -->
-            <form method="post"
-                  action="{% url 'vote_review' review.id %}"
-                  class="vote-form">
+                            {% for review_image in review.images.all %}
 
-                {% csrf_token %}
+                                {% if review_image.image %}
 
-                <input type="hidden" name="vote" value="like">
+                                    <button
+                                        type="button"
+                                        class="review-image-button"
+                                        data-review-image="{{ review_image.image.url }}"
+                                    >
 
-                <button type="submit"
-                        class="vote-button like-button {% if review.user_vote == 'like' %}active{% endif %}">
+                                        <img
+                                            src="{{ review_image.image.url }}"
+                                            alt="تصویر ارسالی برای نظر"
+                                            loading="lazy"
+                                        >
 
-                    👍
-                    <span>{{ review.like_count }}</span>
+                                    </button>
 
-                </button>
+                                {% endif %}
 
-            </form>
+                            {% endfor %}
 
-            <!-- دکمه دیسلایک -->
-            <form method="post"
-                  action="{% url 'vote_review' review.id %}"
-                  class="vote-form">
+                        </div>
 
-                {% csrf_token %}
+                    {% endif %}
 
-                <input type="hidden" name="vote" value="dislike">
 
-                <button type="submit"
-                        class="vote-button dislike-button {% if review.user_vote == 'dislike' %}active{% endif %}">
+                    <!-- لایک و دیسلایک -->
+                    {% if user.is_authenticated %}
 
-                    👎
-                    <span>{{ review.dislike_count }}</span>
+                        <div class="review-votes">
 
-                </button>
+                            <!-- لایک -->
+                            <form method="post"
+                                  action="{% url 'vote_review' review.id %}"
+                                  class="vote-form">
 
-            </form>
+                                {% csrf_token %}
 
-        </div>
+                                <input type="hidden"
+                                       name="vote"
+                                       value="like">
 
-    {% else %}
+                                <button type="submit"
+                                        class="vote-button like-button {% if review.user_vote == 'like' %}active{% endif %}">
 
-        <div class="vote-login-message">
-            برای ثبت لایک یا دیسلایک
-            <a href="{% url 'login' %}?next={{ request.path }}">
-                وارد حساب کاربری
-            </a>
-            شوید.
-        </div>
+                                    👍
 
-    {% endif %}
+                                    <span>
+                                        {{ review.like_count }}
+                                    </span>
 
-{% else %}
+                                </button>
 
-    <div class="review-votes">
+                            </form>
 
-        <button type="button"
-                class="vote-button like-button"
-                disabled>
-            👍
-            <span>{{ review.like_count }}</span>
-        </button>
 
-        <button type="button"
-                class="vote-button dislike-button"
-                disabled>
-            👎
-            <span>{{ review.dislike_count }}</span>
-        </button>
+                            <!-- دیسلایک -->
+                            <form method="post"
+                                  action="{% url 'vote_review' review.id %}"
+                                  class="vote-form">
 
-        <span class="vote-login-message">
-            آمار رأی‌های نظر شما
-        </span>
+                                {% csrf_token %}
 
-    </div>
+                                <input type="hidden"
+                                       name="vote"
+                                       value="dislike">
 
-{% endif %}
+                                <button type="submit"
+                                        class="vote-button dislike-button {% if review.user_vote == 'dislike' %}active{% endif %}">
+
+                                    👎
+
+                                    <span>
+                                        {{ review.dislike_count }}
+                                    </span>
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="vote-login-message">
+
+                            برای ثبت لایک یا دیسلایک
+
+                            <a href="{% url 'login' %}?next={{ request.path }}">
+                                وارد حساب کاربری
+                            </a>
+
+                            شوید.
+
+                        </div>
+
+                    {% endif %}
 
                 </article>
+
             {% empty %}
+
                 <div class="empty-reviews">
                     هنوز نظری برای این محصول ثبت نشده است.
                     اولین نفری باش که نظرت رو ثبت می‌کنی! 🌟
                 </div>
+
             {% endfor %}
 
         </div>
@@ -1173,7 +1457,10 @@
 
 </main>
 
+
+<!-- پنجره بزرگ‌نمایی تصاویر -->
 <div class="image-lightbox" id="imageLightbox">
+
     <button type="button"
             class="lightbox-close"
             id="lightboxClose">
@@ -1186,20 +1473,27 @@
         class="lightbox-image"
         id="lightboxImage"
     >
+
 </div>
 
 {% endblock %}
+
 
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
-    // گالری تصاویر
+    // ------------------------------
+    // گالری تصاویر محصول
+    // ------------------------------
+
     const mainProductImage = document.getElementById('mainProductImage');
     const galleryThumbs = document.querySelectorAll('.gallery-thumb');
 
     galleryThumbs.forEach(function (thumb) {
+
         thumb.addEventListener('click', function () {
+
             const imageUrl = this.dataset.image;
 
             if (mainProductImage && imageUrl) {
@@ -1211,45 +1505,70 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             this.classList.add('active');
+
         });
+
     });
 
-    // بزرگ‌نمایی تصویر
+
+    // ------------------------------
+    // پنجره بزرگ‌نمایی تصاویر
+    // ------------------------------
+
     const mainImageButton = document.getElementById('mainImageButton');
     const imageLightbox = document.getElementById('imageLightbox');
     const lightboxImage = document.getElementById('lightboxImage');
     const lightboxClose = document.getElementById('lightboxClose');
 
-    if (mainImageButton && imageLightbox &&
-        mainProductImage && lightboxImage) {
+    if (
+        mainImageButton &&
+        imageLightbox &&
+        mainProductImage &&
+        lightboxImage
+    ) {
 
         mainImageButton.addEventListener('click', function () {
+
             lightboxImage.src = mainProductImage.src;
             imageLightbox.classList.add('show');
+
         });
+
     }
 
     if (lightboxClose && imageLightbox) {
+
         lightboxClose.addEventListener('click', function () {
             imageLightbox.classList.remove('show');
         });
+
     }
 
     if (imageLightbox) {
+
         imageLightbox.addEventListener('click', function (event) {
+
             if (event.target === imageLightbox) {
                 imageLightbox.classList.remove('show');
             }
+
         });
+
     }
 
     document.addEventListener('keydown', function (event) {
+
         if (event.key === 'Escape' && imageLightbox) {
             imageLightbox.classList.remove('show');
         }
+
     });
 
-    // انتخاب رنگ
+
+    // ------------------------------
+    // انتخاب رنگ محصول
+    // ------------------------------
+
     const colorInputs = document.querySelectorAll(
         'input[name="color_id"][data-color-name]'
     );
@@ -1258,7 +1577,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const selectedColorId = document.getElementById('selectedColorId');
 
     colorInputs.forEach(function (input) {
+
         input.addEventListener('change', function () {
+
             if (selectedColorName) {
                 selectedColorName.textContent = this.dataset.colorName;
             }
@@ -1266,7 +1587,9 @@ document.addEventListener('DOMContentLoaded', function () {
             if (selectedColorId) {
                 selectedColorId.value = this.value;
             }
+
         });
+
     });
 
     const checkedColor = document.querySelector(
@@ -1281,15 +1604,21 @@ document.addEventListener('DOMContentLoaded', function () {
         selectedColorId.value = checkedColor.value;
     }
 
-    // کنترل تعداد
+
+    // ------------------------------
+    // کنترل تعداد محصول
+    // ------------------------------
+
     const quantityInput = document.getElementById('quantity');
     const quantityWarning = document.getElementById('quantityWarning');
     const addToCartForm = document.getElementById('addToCartForm');
 
     if (quantityInput && quantityWarning) {
+
         const maxQuantity = Number(quantityInput.max);
 
         function validateQuantity() {
+
             const value = Number(quantityInput.value);
 
             if (
@@ -1297,38 +1626,145 @@ document.addEventListener('DOMContentLoaded', function () {
                 !Number.isInteger(value) ||
                 value < 1
             ) {
+
                 quantityWarning.textContent =
                     'لطفاً تعداد معتبر و حداقل ۱ را وارد کنید.';
+
                 quantityWarning.classList.add('show');
+
                 return false;
+
             }
 
             if (value > maxQuantity) {
+
                 quantityWarning.textContent =
                     'تعداد واردشده بیشتر از موجودی انبار است. فقط ' +
                     maxQuantity +
                     ' عدد از این محصول موجود است.';
+
                 quantityWarning.classList.add('show');
+
                 return false;
+
             }
 
             quantityWarning.textContent = '';
             quantityWarning.classList.remove('show');
+
             return true;
+
         }
 
         quantityInput.addEventListener('input', validateQuantity);
         quantityInput.addEventListener('change', validateQuantity);
 
         if (addToCartForm) {
+
             addToCartForm.addEventListener('submit', function (event) {
+
                 if (!validateQuantity()) {
+
                     event.preventDefault();
                     quantityInput.focus();
+
                 }
+
             });
+
         }
+
     }
+
+
+    // ------------------------------
+    // پیش‌نمایش تصاویر نظر
+    // ------------------------------
+
+    const reviewImagesInput = document.getElementById('reviewImages');
+    const reviewPreview = document.getElementById('reviewPreview');
+
+    if (reviewImagesInput && reviewPreview) {
+
+        reviewImagesInput.addEventListener('change', function () {
+
+            reviewPreview.innerHTML = '';
+
+            const files = Array.from(this.files);
+
+            if (files.length > 3) {
+
+                alert('حداکثر می‌توانید ۳ تصویر انتخاب کنید.');
+
+                this.value = '';
+
+                return;
+
+            }
+
+            for (const file of files) {
+
+                if (!file.type.startsWith('image/')) {
+
+                    alert('لطفاً فقط فایل تصویری انتخاب کنید.');
+
+                    this.value = '';
+                    reviewPreview.innerHTML = '';
+
+                    return;
+
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+
+                    alert('حجم هر تصویر نباید بیشتر از ۵ مگابایت باشد.');
+
+                    this.value = '';
+                    reviewPreview.innerHTML = '';
+
+                    return;
+
+                }
+
+                const imageUrl = URL.createObjectURL(file);
+
+                const previewItem = document.createElement('div');
+                previewItem.className = 'review-preview-item';
+
+                const image = document.createElement('img');
+                image.src = imageUrl;
+                image.alt = 'پیش‌نمایش تصویر';
+
+                previewItem.appendChild(image);
+                reviewPreview.appendChild(previewItem);
+
+            }
+
+        });
+
+    }
+
+
+    // ------------------------------
+    // بزرگ‌نمایی تصاویر نظرات
+    // ------------------------------
+
+    document.querySelectorAll('.review-image-button').forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            const imageUrl = this.dataset.reviewImage;
+
+            if (imageUrl && imageLightbox && lightboxImage) {
+
+                lightboxImage.src = imageUrl;
+                imageLightbox.classList.add('show');
+
+            }
+
+        });
+
+    });
 
 });
 </script>

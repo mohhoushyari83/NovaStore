@@ -729,3 +729,32 @@ class ReviewVote(models.Model):
             )
         ]
 
+
+class ReviewImage(models.Model):
+
+    review = models.ForeignKey(
+        Review,
+        on_delete=models.CASCADE,
+        related_name='images',
+        verbose_name='نظر'
+    )
+
+    image = models.ImageField(
+        upload_to='reviews/',
+        verbose_name='تصویر ارسالی کاربر'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='تاریخ ثبت'
+    )
+
+    def __str__(self):
+        return f'تصویر نظر {self.review.id}'
+
+    class Meta:
+        verbose_name = 'تصویر نظر'
+        verbose_name_plural = 'تصاویر نظرات'
+        ordering = ['id']
+
+
