@@ -1090,7 +1090,9 @@
             <!-- افزودن به سبد خرید -->
             {% if product.stock > 0 %}
 
-                <form method="post" id="addToCartForm">
+                <form method="post"
+      action="{% url 'cart_add' product.id %}"
+      id="addToCartForm">
 
                     {% csrf_token %}
 
